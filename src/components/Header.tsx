@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AppNotification, Member, Task } from '../types';
 import { NotificationBell } from './NotificationBell';
+import { BrandMark } from './ui/BrandMark';
 
 interface HeaderProps {
   authMember: Member;
@@ -139,9 +140,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Tên sản phẩm: chỉ hiện khi không có sidebar (điện thoại, hoặc sidebar đã thu gọn) */}
       <div className={`flex min-w-0 items-center gap-2 ${isSidebarOpen ? 'lg:hidden' : ''}`}>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-primary font-display text-[15px] font-bold text-white">
-          N
-        </span>
+        <BrandMark size={32} />
         <span className="truncate font-display text-[15px] font-bold text-fg">NITC</span>
       </div>
 

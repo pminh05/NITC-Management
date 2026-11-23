@@ -232,7 +232,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                   <div className="space-y-1.5 text-xs text-fg dark:text-fg font-sans">
                     <p><strong>1. Thời gian:</strong> Ngày {formatDateVN(selectedMeeting.date)}</p>
                     <p><strong>2. Thành phần chủ trì:</strong> {selectedMeeting.chairperson} (Chủ nhiệm CLB)</p>
-                    <p><strong>3. Thư ký cuộc họp:</strong> {selectedMeeting.secretary || 'Nguyễn Thị Ngọc Ánh'}</p>
+                    <p><strong>3. Thư ký cuộc họp:</strong> {selectedMeeting.secretary || 'Chưa ghi'}</p>
                     <p><strong>4. Thành phần tham dự:</strong></p>
                     <p className="pl-4 text-fg-2">• Có mặt: {selectedMeeting.attendees?.join(', ') || 'Đầy đủ Ban Điều Hành'}</p>
                     <p className="pl-4 text-red-700">• Vắng mặt: {selectedMeeting.absentees?.length ? selectedMeeting.absentees.join(', ') : 'Không có'}</p>
@@ -270,9 +270,6 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                                 </td>
                                 <td className="p-2 border-r border-border-strong dark:border-border font-medium">
                                   {t.title}
-                                  {t.isSticky && (
-                                    <span className="ml-1 text-[10px] text-purple-700 font-semibold">[Sticky]</span>
-                                  )}
                                 </td>
                                 <td className="p-2 border-r border-border-strong">
                                   <strong>{t.assigneeName}</strong>
@@ -312,13 +309,13 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                       <p className="font-bold">THƯ KÝ CUỘC HỌP</p>
                       <p className="text-[11px] italic text-muted">(Ký và ghi rõ họ tên)</p>
                       <div className="h-12"></div>
-                      <p className="font-semibold text-fg">{selectedMeeting.secretary || 'Nguyễn Thị Ngọc Ánh'}</p>
+                      <p className="font-semibold text-fg">{selectedMeeting.secretary || ''}</p>
                     </div>
                     <div>
-                      <p className="font-bold">CHỦ NHIỆM CLB NITC</p>
+                      <p className="font-bold">CHỦ TRÌ CUỘC HỌP</p>
                       <p className="text-[11px] italic text-muted">(Ký và ghi rõ họ tên)</p>
                       <div className="h-12"></div>
-                      <p className="font-semibold text-fg">{selectedMeeting.chairperson || 'Lê Hồng Phúc Minh'}</p>
+                      <p className="font-semibold text-fg">{selectedMeeting.chairperson || ''}</p>
                     </div>
                   </div>
 

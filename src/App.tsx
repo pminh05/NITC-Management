@@ -392,7 +392,7 @@ export function App() {
       });
 
       setMeetings([res.meeting, ...meetings]);
-      // Tải lại danh sách việc để cập nhật cả Sticky tasks cũ
+      // Tải lại danh sách việc sau khi ban hành
       const freshTasks = await api<Task[]>('/tasks');
       setTasks(freshTasks);
 
@@ -1062,6 +1062,9 @@ export function App() {
         members={members}
         logs={logs}
         onSendNotification={handleSendNotification}
+        onRefreshTasks={async () => {
+          setTasks(await api<Task[]>('/tasks'));
+        }}
       />
       )}
 

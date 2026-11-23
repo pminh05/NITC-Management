@@ -23,6 +23,7 @@ import {
 import { Department, ExtractedDraftTask, Meeting, Member } from '../types';
 import { AssigneeMultiSelect } from './AssigneeMultiSelect';
 import { todayISO, formatDateVN } from '../utils/dateUtils';
+import { foldVN, departmentLabel } from '../utils/text';
 import { todayVN, addDays } from '../../shared/time';
 
 interface PresidentialFilterModalProps {
@@ -232,6 +233,36 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
     handleUpdateTask(tempId, { suggestedDeadline: nextWeek });
   };
 
+  /**
+   * Ứng viên khi trùng tên: chỉ lấy trong ban của công việc.
+   * Ưu tiên ứng viên AI nêu (đối chiếu lại với danh bạ), rồi người có họ tên đầy đủ
+   * trong câu biên bản, rồi người trùng tên gọi, cuối cùng là cả ban.
+   */
+  const getAmbiguityCandidates = (task: ExtractedDraftTask): Member[] => {
+    const deptMembers = (members || []).filter((m) => m && m.department === task.suggestedDepartment);
+    const fromAI: Member[] = [];
+    for (const match of Array.isArray(task.ambiguityMatches) ? task.ambiguityMatches : []) {
+      const found =
+        deptMembers.find((m) => match?.id && m.id === match.id) ||
+        deptMembers.find((m) => match?.name && foldVN(m.name) === foldVN(match.name));
+      if (found && !fromAI.includes(found)) fromAI.push(found);
+    }
+    if (fromAI.length > 0) return fromAI;
+
+    const raw = foldVN(task.rawAssigneeText || '');
+    const byFullName = deptMembers.filter((m) => raw.includes(foldVN(m.name)));
+    if (byFullName.length > 0) return byFullName;
+
+    const rawWords = new Set(raw.split(/[^a-z0-9]+/).filter(Boolean));
+    const byGivenName = deptMembers.filter((m) => rawWords.has(foldVN(m.name).split(' ').pop() || ''));
+    if (byGivenName.length > 0) return byGivenName;
+
+    return deptMembers;
+  };
+
+  // Biên bản không ghi người chủ trì: mặc định là Chủ nhiệm hiện tại trong danh bạ
+  const defaultChair = (members || []).find((m) => m.role === 'Chủ nhiệm' && (m.status ?? 'active') === 'active')?.name || '';
+
   const handlePublish = () => {
     const unresolvedTask = safeTasks.find((t) => !t.suggestedAssigneeId || t.hasAmbiguity);
     if (unresolvedTask) {
@@ -247,8 +278,8 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
       id: `meet-${Date.now()}`,
       title: typeof meeting.title === 'string' ? meeting.title : 'Biên bản họp Ban Điều Hành',
       date: typeof meeting.date === 'string' ? meeting.date : todayVN(),
-      chairperson: typeof meeting.chairperson === 'string' ? meeting.chairperson : 'Lê Hồng Phúc Minh',
-      secretary: typeof meeting.secretary === 'string' ? meeting.secretary : 'Nguyễn Thị Ngọc Ánh',
+      chairperson: typeof meeting.chairperson === 'string' && meeting.chairperson ? meeting.chairperson : defaultChair,
+      secretary: typeof meeting.secretary === 'string' ? meeting.secretary : '',
       attendees: rawAttendees,
       absentees: rawAbsentees,
       discussionSummary: safeDiscussion,
@@ -334,7 +365,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
             </div>
             <div>
               <span className="text-muted font-medium">Chủ trì:</span>{' '}
-              <strong className="text-fg font-semibold">{meeting.chairperson || 'Lê Hồng Phúc Minh'}</strong>
+              <strong className="text-fg font-semibold">{meeting.chairperson || defaultChair || 'Chưa ghi'}</strong>
             </div>
             {meeting.secretary && (
               <div>
@@ -638,7 +669,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                   <option value="all">Tất cả các ban</option>
                   {allowedDepartments.map((dept) => (
                     <option key={dept} value={dept} className="bg-surface text-fg">
-                      Ban {dept}
+                      {departmentLabel(dept)}
                     </option>
                   ))}
                 </select>
@@ -702,7 +733,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                           >
                             {allowedDepartments.map((dept) => (
                               <option key={dept} value={dept} className="bg-surface text-fg">
-                                Ban {dept}
+                                {departmentLabel(dept)}
                               </option>
                             ))}
                           </select>
@@ -787,57 +818,33 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                             <span>⚠️ PHÁT HIỆN TRÙNG TÊN: Tên "{task.rawAssigneeText}" trùng với nhiều thành viên!</span>
                           </div>
                           <p className="text-warning font-medium">
-                            Biên bản họp ghi: <em>"{task.rawAssigneeText}"</em>. AI không tự ý suy đoán. Vui lòng bấm chọn người phụ trách cụ thể bên dưới:
+                            Biên bản họp ghi: <em>"{task.rawAssigneeText}"</em>. AI không tự ý suy đoán. Vui lòng bấm chọn người phụ trách trong {departmentLabel(task.suggestedDepartment)} bên dưới, hoặc tìm ở ô Người phụ trách:
                           </p>
                           <div className="flex flex-wrap gap-2 pt-0.5">
-                            {Array.isArray(task.ambiguityMatches) && task.ambiguityMatches.length > 0 ? (
-                              task.ambiguityMatches.map((match: any) => (
-                                <button
-                                  key={match.id || match.name}
-                                  type="button"
-                                  onClick={() =>
-                                    handleUpdateTask(task.tempId, {
-                                      suggestedAssigneeId: match.id || '',
-                                      suggestedAssigneeName: match.name || '',
-                                      suggestedDepartment: match.department || task.suggestedDepartment,
-                                      suggestedAssigneeIds: match.id ? [match.id] : [],
-                                      hasAmbiguity: false,
-                                    })
-                                  }
-                                  className="px-3 py-1.5 rounded-lg bg-surface-2 hover:bg-amber-500 hover:text-fg text-warning border border-warning-bar/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-2xs"
-                                >
-                                  <UserCheck className="w-3.5 h-3.5 text-warning" />
-                                  <span>{match.name || 'Thành viên'}</span>
-                                  {match.department && (
-                                    <span className="opacity-80 font-normal">
-                                      ({match.department}{match.role ? ` - ${match.role}` : ''})
-                                    </span>
-                                  )}
-                                </button>
-                              ))
-                            ) : (
-                              (members || [])
-                                .filter((m) => m && m.name && m.name.toLowerCase().includes('minh'))
-                                .map((m) => (
-                                  <button
-                                    key={m.id}
-                                    type="button"
-                                    onClick={() =>
-                                      handleUpdateTask(task.tempId, {
-                                        suggestedAssigneeId: m.id,
-                                        suggestedAssigneeName: m.name,
-                                        suggestedDepartment: m.department,
-                                        suggestedAssigneeIds: [m.id],
-                                        hasAmbiguity: false,
-                                      })
-                                    }
-                                    className="px-3 py-1.5 rounded-lg bg-surface-2 hover:bg-amber-500 hover:text-fg text-warning border border-warning-bar/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-2xs"
-                                  >
-                                    <UserCheck className="w-3.5 h-3.5 text-warning" />
-                                    <span>{m.name}</span>
-                                    <span className="opacity-80 font-normal">({m.department})</span>
-                                  </button>
-                                ))
+                            {getAmbiguityCandidates(task).map((m) => (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateTask(task.tempId, {
+                                    suggestedAssigneeId: m.id,
+                                    suggestedAssigneeName: m.name,
+                                    suggestedDepartment: m.department,
+                                    suggestedAssigneeIds: [m.id],
+                                    hasAmbiguity: false,
+                                  })
+                                }
+                                className="px-3 py-1.5 rounded-lg bg-surface-2 hover:bg-amber-500 hover:text-fg text-warning border border-warning-bar/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-2xs"
+                              >
+                                <UserCheck className="w-3.5 h-3.5 text-warning" />
+                                <span>{m.name}</span>
+                                <span className="opacity-80 font-normal">({m.role})</span>
+                              </button>
+                            ))}
+                            {getAmbiguityCandidates(task).length === 0 && (
+                              <span className="text-warning">
+                                {departmentLabel(task.suggestedDepartment)} chưa có thành viên. Hãy đổi ban của công việc.
+                              </span>
                             )}
                           </div>
                         </div>

@@ -1,6 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Users } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, Search, Users } from 'lucide-react';
 import { Member } from '../types';
+import { foldVN } from '../utils/text';
+
+/** Chiều cao bảng chọn (px): tối đa khi đủ chỗ, tối thiểu khi chật; khoảng cách tới ô bấm. */
+const PANEL_MAX_HEIGHT = 320;
+const PANEL_MIN_HEIGHT = 160;
+const PANEL_GAP = 8;
 
 interface AssigneeMultiSelectProps {
   members: Member[]; // danh sách đã lọc theo ban
@@ -10,7 +16,8 @@ interface AssigneeMultiSelectProps {
 }
 
 /**
- * Chọn nhiều người phụ trách: checkbox từng thành viên + nút "Chọn tất cả (cả ban)".
+ * Chọn nhiều người phụ trách: ô tìm kiếm (không phân biệt dấu), checkbox từng thành viên
+ * và nút "Chọn tất cả (cả ban)".
  * Người đầu tiên trong danh sách là phụ trách chính.
  */
 export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
@@ -20,7 +27,9 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
   darkMode = false,
 }) => {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const wrapRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -30,8 +39,54 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
     return () => document.removeEventListener('mousedown', onDoc);
   }, []);
 
+  // Mở danh sách thì đặt con trỏ vào ô tìm kiếm; đóng thì xóa từ khóa
+  useEffect(() => {
+    if (open) searchRef.current?.focus({ preventScroll: true });
+    else setQuery('');
+  }, [open]);
+
+  // Hướng mở: phía dưới không đủ chỗ (bị khung cuộn hoặc mép màn hình che) thì mở lên trên
+  const [dropUp, setDropUp] = useState(false);
+  const [panelMaxHeight, setPanelMaxHeight] = useState(PANEL_MAX_HEIGHT);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const el = wrapRef.current;
+      if (!el) return;
+      // Vùng nhìn thấy = màn hình giao với mọi khung cha có cắt nội dung (overflow khác visible)
+      let top = 0;
+      let bottom = window.innerHeight;
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(p).overflowY)) {
+          const r = p.getBoundingClientRect();
+          top = Math.max(top, r.top);
+          bottom = Math.min(bottom, r.bottom);
+        }
+      }
+      const rect = el.getBoundingClientRect();
+      const below = bottom - rect.bottom - PANEL_GAP;
+      const above = rect.top - top - PANEL_GAP;
+      const up = below < Math.min(PANEL_MAX_HEIGHT, PANEL_MIN_HEIGHT * 1.5) && above > below;
+      setDropUp(up);
+      setPanelMaxHeight(Math.max(PANEL_MIN_HEIGHT, Math.min(PANEL_MAX_HEIGHT, up ? above : below)));
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true); // true: bắt cả cuộn trong các khung con
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open]);
+
   const safeMembers = Array.isArray(members) ? members : [];
   const safeSelectedIds = Array.isArray(selectedIds) ? selectedIds : [];
+
+  const q = foldVN(query);
+  const visibleMembers = q
+    ? safeMembers.filter((m) => foldVN(`${m.name} ${m.role || ''}`).includes(q))
+    : safeMembers;
 
   const allSelected = safeMembers.length > 0 && safeMembers.every((m) => safeSelectedIds.includes(m.id));
   const firstName = safeMembers.find((m) => m.id === safeSelectedIds[0])?.name;
@@ -72,20 +127,22 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
 
       {open && (
         <div
-          className={`absolute z-30 mt-1 w-full min-w-[240px] max-h-64 overflow-y-auto rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-150 ${
+          style={{ maxHeight: panelMaxHeight }}
+          className={`absolute z-30 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'} w-full min-w-[240px] overflow-y-auto rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-150 ${
             darkMode
               ? 'bg-surface border border-border text-fg '
               : 'bg-surface border border-border text-fg shadow-xl'
           }`}
         >
-          {/* Chọn tất cả / Bỏ chọn */}
+          {/* Chọn tất cả / Bỏ chọn + ô tìm kiếm (dính trên cùng khi cuộn) */}
           <div
-            className={`sticky top-0 px-2.5 py-2 flex items-center gap-1.5 border-b z-10 backdrop-blur ${
+            className={`sticky top-0 px-2.5 py-2 space-y-2 border-b z-10 backdrop-blur ${
               darkMode
                 ? 'bg-surface-2 border-border'
                 : 'bg-surface-2 border-border'
             }`}
           >
+            <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => onChange(safeMembers.map((m) => m.id))}
@@ -113,6 +170,31 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
             >
               Bỏ chọn
             </button>
+            </div>
+
+          {safeMembers.length > 0 && (
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setOpen(false);
+                    } else if (e.key === 'Enter') {
+                      e.preventDefault();
+                      if (visibleMembers.length > 0) toggle(visibleMembers[0].id);
+                    }
+                  }}
+                  placeholder="Tìm theo tên hoặc chức vụ..."
+                  aria-label="Tìm người phụ trách"
+                  className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-border bg-surface text-fg placeholder:text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                />
+              </div>
+          )}
           </div>
 
           {safeMembers.length === 0 && (
@@ -120,8 +202,13 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
               Ban này chưa có thành viên
             </div>
           )}
+          {safeMembers.length > 0 && visibleMembers.length === 0 && (
+            <div className="px-3 py-3 text-xs text-muted text-center">
+              Không tìm thấy thành viên phù hợp
+            </div>
+          )}
           <div className="py-1">
-            {safeMembers.map((m) => {
+            {visibleMembers.map((m) => {
               const checked = safeSelectedIds.includes(m.id);
               return (
                 <button

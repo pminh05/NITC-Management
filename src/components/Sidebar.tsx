@@ -17,6 +17,7 @@ import {
   LucideIcon,
 } from 'lucide-react';
 import { Department, Member, Task } from '../types';
+import { BrandMark } from './ui/BrandMark';
 
 export type MainView = 'overview' | 'board' | 'calendar' | 'leaderboard' | 'analytics' | 'docs' | 'meetings';
 
@@ -102,9 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       aria-label="Điều hướng chính"
     >
       <div className="flex h-16 items-center gap-2.5 pl-5 pr-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-primary font-display text-[15px] font-bold text-white">
-          N
-        </span>
+        <BrandMark size={32} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[15px] font-bold leading-tight text-fg">NITC</p>
           <p className="truncate text-[12px] text-muted">Command Center</p>

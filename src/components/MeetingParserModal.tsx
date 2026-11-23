@@ -379,10 +379,6 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                 })}
               </div>
 
-              <div className="text-center text-[11px] text-muted">
-                ⚡ Công nghệ AI OpenAI & Quy tắc phân công độc quyền NITC
-              </div>
-
               <div className="flex justify-center">
                 <button
                   type="button"

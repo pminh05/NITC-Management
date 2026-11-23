@@ -130,21 +130,23 @@ const Kpi: React.FC<{
   alert?: boolean;
   footer: React.ReactNode;
 }> = ({ label, value, icon: Icon, tone, alert, footer }) => {
-  const iconTone = {
-    danger: 'bg-danger-bg text-danger',
-    warning: 'bg-warning-bg text-warning',
-    info: 'bg-info-bg text-info',
-    success: 'bg-success-bg text-success',
+  // Mỗi ô một màu: nền nhạt + viền + vạch màu bên trái, số và biểu tượng cùng tông
+  const t = {
+    danger: { card: 'bg-danger-bg border-danger-bar/30', bar: 'bg-danger-bar', text: 'text-danger' },
+    warning: { card: 'bg-warning-bg border-warning-bar/30', bar: 'bg-warning-bar', text: 'text-warning' },
+    info: { card: 'bg-info-bg border-info-bar/30', bar: 'bg-info-bar', text: 'text-info' },
+    success: { card: 'bg-success-bg border-success-bar/30', bar: 'bg-success-bar', text: 'text-success' },
   }[tone];
   return (
-    <div className="min-w-0 rounded-2xl border border-border bg-surface p-4">
+    <div className={`relative min-w-0 overflow-hidden rounded-2xl border p-4 ${t.card}`}>
+      <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${t.bar}`} />
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-[13px] font-medium text-muted">{label}</p>
-        <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${iconTone}`}>
+        <p className={`truncate text-[13px] font-semibold ${t.text}`}>{label}</p>
+        <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface shadow-2xs ${t.text}`}>
           <Icon className="size-4" />
         </span>
       </div>
-      <p className={`mt-1 font-display text-[28px] font-bold leading-none tabular-nums ${alert ? 'text-danger' : 'text-fg'}`}>
+      <p className={`mt-1 font-display text-[28px] font-bold leading-none tabular-nums ${alert || tone !== 'danger' ? t.text : 'text-fg'}`}>
         {value}
       </p>
       <div className="mt-2 text-[12px] text-muted">{footer}</div>
@@ -335,7 +337,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           tone="success"
           footer={
             <div className="mt-0.5 flex items-center gap-2">
-              <span className="h-1.5 flex-1 rounded-full bg-[#EAECF0]">
+              <span className="h-1.5 flex-1 rounded-full bg-surface">
                 <span className="block h-full rounded-full bg-success-bar" style={{ width: `${rate}%` }} />
               </span>
               <span className="tabular-nums">

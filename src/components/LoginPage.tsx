@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BellRing, ChevronRight, Eye, EyeOff, Info, Loader2, ShieldCheck, Sparkles, TriangleAlert } from 'lucide-react';
 import { api, setToken } from '../api/client';
 import { Member } from '../types';
+import { BrandMark } from './ui/BrandMark';
 
 interface LoginPageProps {
   onLogin: (member: Member, mustChangePassword: boolean) => void;
@@ -28,15 +29,7 @@ const FEATURES = [
   { icon: BellRing, title: 'Nhắc việc tự động', text: 'Nhắc việc quá hạn và gửi báo cáo tuần cho Ban Chủ nhiệm' },
 ];
 
-const Logo: React.FC<{ size?: 'md' | 'lg' }> = ({ size = 'md' }) => (
-  <span
-    className={`flex shrink-0 items-center justify-center rounded-[10px] bg-primary font-display font-bold text-white ${
-      size === 'lg' ? 'size-10 text-[18px]' : 'size-8 text-[15px]'
-    }`}
-  >
-    N
-  </span>
-);
+const Logo: React.FC<{ size?: 'md' | 'lg' }> = ({ size = 'md' }) => <BrandMark size={size === 'lg' ? 40 : 32} />;
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, notice }) => {
   const [email, setEmail] = useState('');

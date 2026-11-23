@@ -85,7 +85,7 @@ export async function exportMeetingToPdf(meeting: Meeting, tasks: Task[] = []): 
   doc.setFontSize(10);
   doc.text(`1. Thời gian: Ngày ${formatDateVN(meeting.date)}`, 20, y);
   y += 6;
-  doc.text(`2. Chủ trì: ${meeting.chairperson || 'Lê Hồng Phúc Minh'}    |    Thư ký: ${meeting.secretary || 'Nguyễn Thị Ngọc Ánh'}`, 20, y);
+  doc.text(`2. Chủ trì: ${meeting.chairperson || 'chưa ghi'}    |    Thư ký: ${meeting.secretary || 'chưa ghi'}`, 20, y);
   y += 6;
   doc.text(`3. Thành phần tham dự:`, 20, y);
   y += 5;
@@ -144,11 +144,11 @@ export async function exportMeetingToPdf(meeting: Meeting, tasks: Task[] = []): 
   doc.setFontSize(10);
   doc.setFont(FONT, 'bold');
   doc.text('THƯ KÝ CUỘC HỌP', 40, y, { align: 'center' });
-  doc.text('CHỦ NHIỆM CLB NITC', pageWidth - 40, y, { align: 'center' });
+  doc.text('CHỦ TRÌ CUỘC HỌP', pageWidth - 40, y, { align: 'center' });
   y += 20;
   doc.setFont(FONT, 'normal');
-  doc.text(meeting.secretary || 'Nguyễn Thị Ngọc Ánh', 40, y, { align: 'center' });
-  doc.text(meeting.chairperson || 'Lê Hồng Phúc Minh', pageWidth - 40, y, { align: 'center' });
+  doc.text(meeting.secretary || '', 40, y, { align: 'center' });
+  doc.text(meeting.chairperson || '', pageWidth - 40, y, { align: 'center' });
 
   // Save PDF
   const filename = `BBH-NITC-${meeting.date || 'meeting'}.pdf`;

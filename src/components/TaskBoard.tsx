@@ -30,6 +30,7 @@ import { Department, Role, Task, Member } from '../types';
 import { canReviewTask } from '../../shared/permissions';
 import { UpdateRequestAction } from './UpdateRequestAction';
 import { formatDateVN, getDaysRemaining } from '../utils/dateUtils';
+import { todayVN } from '../../shared/time';
 import { AssigneeMultiSelect } from './AssigneeMultiSelect';
 import { TaskCard } from './TaskCard';
 import { QuickAddTaskModal } from './QuickAddTaskModal';
@@ -80,6 +81,9 @@ const scopeChip =
 const scopeActive = 'border-primary/30 bg-primary-light text-primary';
 const scopeIdle = 'border-border bg-surface text-fg-2 hover:bg-surface-2 hover:text-fg';
 
+/** "2026-11" -> "Tháng 11/2026" */
+const monthLabel = (ym: string) => `Tháng ${Number(ym.slice(5, 7))}/${ym.slice(0, 4)}`;
+
 const CountBadge: React.FC<{ value: number; active?: boolean }> = ({ value, active }) => (
   <span className={`text-[12px] tabular-nums ${active ? 'text-primary' : 'text-muted'}`}>{value}</span>
 );
@@ -108,6 +112,8 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   const [internalStatus, setInternalStatus] = useState<string>('all');
   const [onlyMyTasks, setOnlyMyTasks] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  // Lọc theo tháng của hạn chót: 'all' hoặc 'YYYY-MM'
+  const [monthFilter, setMonthFilter] = useState<string>('all');
   const [showQuickAddModal, setShowQuickAddModal] = useState<boolean>(false);
   // Tab trạng thái chọn trên mobile trong chế độ Kanban
   const [mobileKanbanTab, setMobileKanbanTab] = useState<'in_progress' | 'pending_approval' | 'overdue' | 'completed'>('in_progress');
@@ -161,6 +167,10 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       if (viewMode !== 'kanban' && selectedStatus !== 'all' && task.status !== selectedStatus) {
         return false;
       }
+      // Bộ lọc Tháng (theo hạn chót)
+      if (monthFilter !== 'all' && !task.deadline.startsWith(monthFilter)) {
+        return false;
+      }
       // Tìm kiếm từ khóa
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
@@ -177,7 +187,19 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       if (aDone !== bDone) return aDone ? 1 : -1;
       return a.deadline.localeCompare(b.deadline);
     });
-  }, [baseTasks, selectedDept, selectedStatus, searchQuery, viewMode]);
+  }, [baseTasks, selectedDept, selectedStatus, searchQuery, viewMode, monthFilter]);
+
+  // Các tháng có hạn chót (mới nhất trước), luôn có tháng hiện tại; kèm số việc mỗi tháng
+  const monthOptions = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const t of baseTasks) {
+      const ym = (t.deadline || '').slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(ym)) count.set(ym, (count.get(ym) || 0) + 1);
+    }
+    const current = todayVN().slice(0, 7);
+    if (!count.has(current)) count.set(current, 0);
+    return [...count.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([ym, n]) => ({ ym, n }));
+  }, [baseTasks]);
 
   // Đếm cho các tab trạng thái (dựa theo baseTasks)
   const countAll = baseTasks.length;
@@ -209,20 +231,26 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     const scoped = baseTasks.filter(
       (t) =>
         (selectedDept === 'all' || t.department === selectedDept) &&
+        (monthFilter === 'all' || t.deadline.startsWith(monthFilter)) &&
         (!q || t.title.toLowerCase().includes(q) || t.assigneeName.toLowerCase().includes(q) || t.department.toLowerCase().includes(q))
     );
     const c: Record<StatusKey, number> = { all: scoped.length, in_progress: 0, pending_approval: 0, overdue: 0, completed: 0 };
     for (const t of scoped) if (t.status in c) c[t.status as StatusKey] += 1;
     return c;
-  }, [baseTasks, selectedDept, searchQuery]);
+  }, [baseTasks, selectedDept, searchQuery, monthFilter]);
 
   const hasActiveFilter =
-    onlyMyTasks || selectedDept !== 'all' || Boolean(searchQuery.trim()) || (viewMode !== 'kanban' && selectedStatus !== 'all');
+    onlyMyTasks ||
+    selectedDept !== 'all' ||
+    monthFilter !== 'all' ||
+    Boolean(searchQuery.trim()) ||
+    (viewMode !== 'kanban' && selectedStatus !== 'all');
 
   const clearFilters = () => {
     setOnlyMyTasks(false);
     setDept('all');
     setStatus('all');
+    setMonthFilter('all');
     setSearchQuery('');
   };
 
@@ -274,6 +302,28 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                 <X className="size-3.5" />
               </button>
             )}
+          </label>
+
+          {/* Lọc theo tháng của hạn chót */}
+          <label className="relative block shrink-0 sm:w-[215px]">
+            <span className="sr-only">Lọc theo tháng</span>
+            <Calendar className={`pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 ${monthFilter !== 'all' ? 'text-primary' : 'text-muted'}`} />
+            <select
+              value={monthFilter}
+              onChange={(e) => setMonthFilter(e.target.value)}
+              className={`h-10 w-full cursor-pointer appearance-none rounded-[10px] border pl-10 pr-9 text-[14px] outline-none transition focus:border-primary focus:ring-4 focus:ring-[var(--app-ring)] ${
+                monthFilter !== 'all' ? 'border-primary/40 bg-primary-light font-medium text-primary' : 'border-border-strong bg-surface text-fg'
+              }`}
+              title="Lọc theo tháng của hạn chót"
+            >
+              <option value="all">Mọi tháng</option>
+              {monthOptions.map(({ ym, n }) => (
+                <option key={ym} value={ym}>
+                  {monthLabel(ym)} ({n})
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           </label>
 
           {/* Chế độ xem */}
@@ -391,6 +441,9 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
             {onlyMyTasks && ' được giao cho bạn'}
             {selectedDept !== 'all' && !onlyMyTasks && (
               <> của <strong className="font-semibold text-fg">{selectedDept === 'Ban Chủ nhiệm' ? selectedDept : `Ban ${selectedDept}`}</strong></>
+            )}
+            {monthFilter !== 'all' && (
+              <> có hạn chót trong <strong className="font-semibold text-fg">{monthLabel(monthFilter).toLowerCase()}</strong></>
             )}
             {searchQuery.trim() && (
               <> khớp “<strong className="font-semibold text-fg">{searchQuery.trim()}</strong>”</>

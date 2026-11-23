@@ -14,6 +14,64 @@ function getAIClient(): OpenAI | null {
   return aiClient;
 }
 
+/**
+ * Đối chiếu kết quả AI với danh bạ (không tin mù mã/tên AI trả về):
+ *  - Giao nhiều người: suggestedAssigneeIds chỉ giữ mã có thật, bỏ trùng; người đầu là phụ trách chính.
+ *  - Trùng tên: ứng viên chỉ giữ người CÙNG BAN với công việc, thông tin lấy từ danh bạ.
+ *    Còn đúng 1 ứng viên -> gán luôn; không còn ứng viên nhưng AI đã nêu đủ người -> bỏ cờ trùng tên.
+ */
+export function normalizeAiTasks(tasks: any[], members: any[]): any[] {
+  const byId = new Map(members.map((m: any) => [m.id, m]));
+  const fold = (s: string) => stripAccents(String(s || '')).toLowerCase().replace(/\s+/g, ' ').trim();
+  const byName = (name: string) => (name ? members.find((m: any) => fold(m.name) === fold(name)) : undefined);
+  return tasks.map((t: any) => {
+    // OCR/vision có thể bỏ sót ban — mặc định về Ban Chủ nhiệm để người duyệt chỉnh
+    let department: string = t.suggestedDepartment || '';
+    const rawIds: string[] = [
+      ...(Array.isArray(t.suggestedAssigneeIds) ? t.suggestedAssigneeIds : []),
+      ...(t.suggestedAssigneeId ? [t.suggestedAssigneeId] : []),
+    ].filter((x: any) => typeof x === 'string');
+    let ids = [...new Set(rawIds)].filter((id) => byId.has(id));
+    if (!department && ids.length > 0) department = byId.get(ids[0]).department;
+    department = department || 'Ban Chủ nhiệm';
+
+    const matches: any[] = [];
+    for (const c of Array.isArray(t.ambiguityMatches) ? t.ambiguityMatches : []) {
+      const m = (c?.id && byId.get(c.id)) || byName(c?.name);
+      if (m && m.department === department && !matches.includes(m)) matches.push(m);
+    }
+
+    let hasAmbiguity = Boolean(t.hasAmbiguity);
+    if (hasAmbiguity) {
+      if (matches.length === 1) {
+        ids = [matches[0].id];
+        hasAmbiguity = false;
+      } else if (matches.length === 0 && ids.length > 0) {
+        hasAmbiguity = false;
+      } else {
+        ids = [];
+      }
+    }
+
+    const first = ids.length > 0 ? byId.get(ids[0]) : null;
+    return {
+      ...t,
+      suggestedDepartment: department,
+      suggestedAssigneeIds: ids,
+      suggestedAssigneeId: first ? first.id : '',
+      suggestedAssigneeName: first ? first.name : hasAmbiguity ? '' : t.suggestedAssigneeName || '',
+      hasAmbiguity,
+      // Đã gỡ cờ trùng tên thì bỏ luôn lời cảnh báo trùng tên AI viết kèm
+      warningMessages: (Array.isArray(t.warningMessages) ? t.warningMessages : []).filter(
+        (w: any) => hasAmbiguity || !/trùng tên/i.test(String(w))
+      ),
+      ambiguityMatches: hasAmbiguity
+        ? matches.map((m: any) => ({ id: m.id, name: m.name, department: m.department, role: m.role }))
+        : [],
+    };
+  });
+}
+
 // Bỏ dấu tiếng Việt để so khớp tiêu đề mục (dùng trong heuristic parser)
 function stripAccents(s: string): string {
   return s
@@ -461,14 +519,15 @@ QUY TẮC TRÍCH XUẤT BẮT BUỘC:
    - LOGIC DEADLINE: quy đổi mọi thời gian tương đối ("tuần sau", "thứ 3 tới", "3 ngày nữa", "cuối tuần") thành YYYY-MM-DD dựa vào ngày họp. Nếu chỉ ghi "dl 17/9" -> ngày 17 tháng 9 theo năm của ngày họp. Không có mốc -> suggestedDeadline = ngày họp + 5 ngày.
    - PHÂN LOẠI BAN: "Ban Truyền thông làm..." -> suggestedDepartment = "Truyền thông" + suggestedAssigneeId/Name = Trưởng ban Truyền thông trong Roster. Tương tự 4 ban. "BCN/Ban chủ nhiệm/Chủ nhiệm" -> Ban Chủ nhiệm.
    - TÊN CÁ NHÂN: ghi tên cụ thể có trong Roster -> gán đúng người đó (đúng ban của họ).
-   - QUY TẮC TRÙNG TÊN (vd nhiều người tên "Minh"): nếu không xác định được người cụ thể -> hasAmbiguity = true, liệt kê ambiguityMatches các ứng viên trùng tên, suggestedAssigneeId = "" — KHÔNG TỰ Ý GÁN.
+   - GIAO NHIỀU NGƯỜI: một việc ghi nhiều người (VD: "Ban Học thuật (Lê Ngọc Anh Thư, Nguyễn Việt Hoàng, Trần Phương Linh)", "An và Bình") -> suggestedAssigneeIds = mã của TẤT CẢ những người đó theo đúng thứ tự trong biên bản (người đầu tiên là phụ trách chính); suggestedAssigneeId/Name = người đầu tiên. Đây KHÔNG phải trùng tên: hasAmbiguity = false. Việc chỉ ghi tên ban (không nêu người) -> suggestedAssigneeIds = [mã Trưởng ban].
+   - QUY TẮC TRÙNG TÊN (vd nhiều người tên "Minh"): chỉ tìm ứng viên TRONG BAN của công việc (suggestedDepartment). Nếu trong ban đó chỉ có đúng một người khớp tên -> gán người đó, hasAmbiguity = false. Nếu vẫn còn nhiều người khớp -> hasAmbiguity = true, ambiguityMatches chỉ gồm các ứng viên cùng ban, suggestedAssigneeId = "", suggestedAssigneeIds = [] — KHÔNG TỰ Ý GÁN. Không đưa người của ban khác vào ambiguityMatches.
    - CẢNH BÁO VẮNG MẶT: người được giao nằm trong mục "Vắng" -> isAbsentee = true + warningMessages.
    - LOẠI XÁC MINH: "link_required" cho sản phẩm cụ thể (thiết kế, poster, form, sheet, slide, đề thi, bài đăng fanpage, video); "report_required" cho việc hành động (gặp gỡ, liên hệ, mua đồ, xin giấy tờ, trực bàn).
    - priority: "high" nếu trong mục IV DEADLINES hoặc ảnh hưởng sự kiện lớn; "medium"/"normal" còn lại.
 
 CẤU TRÚC JSON PHẢI TRẢ VỀ (đúng từng tên trường):
 {"meeting": {"title": str, "date": "YYYY-MM-DD", "chairperson": str, "secretary": str, "attendees": [str], "absentees": [str], "latecomers": [str], "objectives": str, "discussionSummary": str, "actionPlan": str},
- "tasks": [{"title": str, "description": str, "rawAssigneeText": str, "suggestedAssigneeId": str, "suggestedAssigneeName": str, "suggestedDepartment": str, "rawDeadlinetext": str, "suggestedDeadline": "YYYY-MM-DD", "verificationType": "link_required" | "report_required", "hasAmbiguity": bool, "ambiguityMatches": [{"id": str, "name": str, "department": str, "role": str}], "isAbsentee": bool, "warningMessages": [str], "priority": "high" | "medium" | "normal", "reasoning": str}]}
+ "tasks": [{"title": str, "description": str, "rawAssigneeText": str, "suggestedAssigneeId": str, "suggestedAssigneeName": str, "suggestedAssigneeIds": [str], "suggestedDepartment": str, "rawDeadlinetext": str, "suggestedDeadline": "YYYY-MM-DD", "verificationType": "link_required" | "report_required", "hasAmbiguity": bool, "ambiguityMatches": [{"id": str, "name": str, "department": str, "role": str}], "isAbsentee": bool, "warningMessages": [str], "priority": "high" | "medium" | "normal", "reasoning": str}]}
 
 Trả về JSON theo cấu trúc trên.`;
 
@@ -506,15 +565,12 @@ Trả về JSON theo cấu trúc trên.`;
       parsedJson.meeting.title = String(parsedJson.meeting.title).replace(/BBH/g, 'Họp');
     }
     if (parsedJson.tasks && Array.isArray(parsedJson.tasks)) {
-      parsedJson.tasks = parsedJson.tasks.map((t: any, idx: number) => ({
+      parsedJson.tasks = normalizeAiTasks(parsedJson.tasks, memberList).map((t: any, idx: number) => ({
         ...t,
         tempId: t.tempId || `draft-${Date.now()}-${idx}`,
-        // OCR/vision có thể bỏ sót ban — mặc định về Ban Chủ nhiệm để người duyệt chỉnh
-        suggestedDepartment: t.suggestedDepartment || 'Ban Chủ nhiệm',
         approved: true,
         priority: t.priority || 'high',
         warningMessages: t.warningMessages || [],
-        ambiguityMatches: t.ambiguityMatches || [],
       }));
     }
 

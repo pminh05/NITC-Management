@@ -140,7 +140,7 @@ export async function weeklyReport(): Promise<void> {
     byDept.set(t.department, d);
   }
   const lines = [...byDept.entries()]
-    .map(([dept, d]) => `• ${dept}: ${d.done}/${d.total} hoàn thành${d.overdue > 0 ? ` — ${d.overdue} việc quá hạn` : ''}`)
+    .map(([dept, d]) => `- ${dept}: ${d.done}/${d.total} hoàn thành${d.overdue > 0 ? ` — ${d.overdue} việc quá hạn` : ''}`)
     .join('\n');
   const totalOverdue = tasks.filter((t) => effectiveStatus(t) === 'overdue').length;
 

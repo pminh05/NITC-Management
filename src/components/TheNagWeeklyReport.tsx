@@ -8,13 +8,13 @@ import {
   Send,
   Calendar,
   X,
-  Pin,
   Clock,
   Sparkles,
   Check,
   Flame,
   FileText,
   Users,
+  RefreshCw,
 } from 'lucide-react';
 import { Department, Member, NotificationLog, Task } from '../types';
 import { formatDateVN, isTaskOverdue } from '../utils/dateUtils';
@@ -32,6 +32,8 @@ interface TheNagWeeklyReportProps {
   actor: Actor;
   /** Nhắc thật (POST /tasks/:id/remind: thông báo trong ứng dụng cho mọi người phụ trách + ghi nhật ký) */
   onRemindTask: (task: Task) => Promise<boolean>;
+  /** Tải lại danh sách việc mới nhất từ máy chủ (nút Cập nhật bản thảo) */
+  onRefreshTasks?: () => Promise<void>;
 }
 
 export const TheNagWeeklyReport: React.FC<TheNagWeeklyReportProps> = ({
@@ -43,6 +45,7 @@ export const TheNagWeeklyReport: React.FC<TheNagWeeklyReportProps> = ({
   onSendNotification,
   actor,
   onRemindTask,
+  onRefreshTasks,
 }) => {
   // Báo cáo tuần chỉ Ban lãnh đạo; Trưởng/Phó ban vào thẳng tab Nhắc việc
   const canWeekly = canViewWeeklyReport(actor);
@@ -51,8 +54,30 @@ export const TheNagWeeklyReport: React.FC<TheNagWeeklyReportProps> = ({
   const [copied, setCopied] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
+  // Bản thảo dựng từ danh sách việc hiện có; bấm Cập nhật để lấy tiến độ mới nhất từ máy chủ
+  const nowHHmm = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<string>(nowHHmm);
+
+  const handleRefreshDraft = async () => {
+    setRefreshing(true);
+    setRefreshError(false);
+    try {
+      if (onRefreshTasks) await onRefreshTasks();
+      setUpdatedAt(nowHHmm());
+    } catch {
+      setRefreshError(true);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   if (!isOpen) return null;
+
+  // Người ký báo cáo: Chủ nhiệm đang hoạt động trong danh bạ
+  const president = members.find((m) => m.role === 'Chủ nhiệm' && (m.status ?? 'active') === 'active');
+  const signature = president ? `${president.name} - Chủ nhiệm CLB NITC` : 'Ban Chủ nhiệm CLB NITC';
 
   // Department statistics
   const departments: Department[] = ['Học thuật', 'Truyền thông', 'Sự kiện', 'Đối ngoại'];
@@ -103,7 +128,7 @@ Hệ thống NITC Command Center xin gửi Báo cáo Tổng kết Tiến độ C
 ${deptStats
   .map(
     (d) =>
-      `• Ban ${d.dept}: ${d.completed}/${d.total} việc xong (${d.rate}%) | Quá hạn: ${d.overdue} việc`
+      `- Ban ${d.dept}: ${d.completed}/${d.total} việc xong (${d.rate}%) | Quá hạn: ${d.overdue} việc`
   )
   .join('\n')}
 
@@ -122,7 +147,7 @@ ${
 Đề nghị các Trưởng ban chủ động đôn đốc thành viên nộp link minh chứng / báo cáo để Chủ nhiệm phê duyệt trước phiên họp tuần tới.
 
 Trân trọng,
-Lê Hồng Phúc Minh - Chủ nhiệm CLB NITC
+${signature}
 Hệ thống NITC Command Center`;
 
   const handleCopy = () => {
@@ -277,16 +302,16 @@ Hệ thống NITC Command Center`;
                     key={d.dept}
                     className="p-3.5 bg-surface-2 border border-border rounded-xl space-y-2"
                   >
-                    <div className="flex items-center justify-between font-bold">
-                      <span className="text-fg">Ban {d.dept}</span>
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
+                    <div className="flex items-center justify-between gap-2 font-bold">
+                      <span className="min-w-0 truncate text-fg">Ban {d.dept}</span>
+                      <span className={`shrink-0 whitespace-nowrap text-xs px-2 py-0.5 rounded-full font-extrabold tabular-nums ${
                         d.rate >= 75
                           ? 'bg-success-bg text-success'
                           : d.rate >= 40
                           ? 'bg-warning-bg text-warning'
                           : 'bg-danger-bg text-danger'
                       }`}>
-                        {d.rate}% Xong
+                        {d.rate}%
                       </span>
                     </div>
 
@@ -309,16 +334,28 @@ Hệ thống NITC Command Center`;
 
             {/* Generated Email Preview Box */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="font-bold text-fg-2 flex items-center gap-1.5 text-sm">
                   <Mail className="w-4 h-4 text-warning" />
                   <span>Bản Thảo Email Chủ Nhật Tự Động (Gửi Toàn BĐH):</span>
                 </label>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <span className={`hidden whitespace-nowrap text-[11px] sm:inline ${refreshError ? 'text-danger' : 'text-muted'}`}>
+                    {refreshError ? 'Không tải được tiến độ mới, thử lại' : `Số liệu lúc ${updatedAt}`}
+                  </span>
+                  <button
+                    onClick={handleRefreshDraft}
+                    disabled={refreshing}
+                    title="Lấy tiến độ mới nhất và dựng lại bản thảo"
+                    className="px-3 py-1.5 rounded-lg bg-surface-2 hover:bg-[#F2F4F7] text-fg font-semibold flex items-center gap-1 whitespace-nowrap border border-border transition cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                    <span>{refreshing ? 'Đang cập nhật...' : 'Cập nhật'}</span>
+                  </button>
                   <button
                     onClick={handleCopy}
-                    className="px-3 py-1.5 rounded-lg bg-surface-2 hover:bg-[#F2F4F7] text-fg font-semibold flex items-center gap-1 border border-border transition"
+                    className="px-3 py-1.5 rounded-lg bg-surface-2 hover:bg-[#F2F4F7] text-fg font-semibold flex items-center gap-1 whitespace-nowrap border border-border transition"
                   >
                     {copied ? (
                       <>
@@ -336,7 +373,7 @@ Hệ thống NITC Command Center`;
                   <button
                     onClick={handleSendWeeklyEmail}
                     disabled={isSending}
-                    className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-1 shadow-md transition active:scale-95 cursor-pointer disabled:opacity-50"
+                    className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-1 whitespace-nowrap shadow-md transition active:scale-95 cursor-pointer disabled:opacity-50"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{isSending ? 'Đang gửi...' : 'Gửi Tới Toàn BĐH Ngay'}</span>
@@ -391,12 +428,6 @@ Hệ thống NITC Command Center`;
                           {task.department}
                         </span>
                         <span className="font-bold text-fg text-sm">{task.title}</span>
-                        {task.isSticky && (
-                          <span className="px-2 py-0.5 rounded bg-primary-light text-primary text-[11px] font-semibold flex items-center gap-1">
-                            <Pin className="w-3 h-3 rotate-45" />
-                            <span>Sticky</span>
-                          </span>
-                        )}
                       </div>
 
                       <div className="flex items-center gap-4 text-muted text-xs">
