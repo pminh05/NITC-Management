@@ -297,7 +297,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
               {/* Top animation & title */}
               <div className="text-center space-y-2">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary-light text-primary border border-primary/30">
-                  <ScrollText className="w-6 h-6 animate-pulse text-primary" />
+                  <Loader2 className="w-6 h-6 animate-spin text-primary" aria-hidden="true" />
                 </div>
                 <h3 className="text-base font-bold text-fg">
                   AI đang đọc biên bản…
@@ -315,7 +315,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                 </div>
                 <div className="w-full h-2 bg-surface-2 rounded-full overflow-hidden border border-border">
                   <div
-                    className="h-full bg-primary rounded-full transition-all duration-500 ease-out"
+                    className="h-full bg-primary rounded-full transition-[width] duration-500 ease-out"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -331,7 +331,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                   return (
                     <div
                       key={stepItem.step}
-                      className={`flex items-start gap-3 p-2.5 rounded-xl border transition-all duration-200 ${
+                      className={`flex items-start gap-3 p-2.5 rounded-xl border transition duration-200 ${
                         isActive
                           ? 'bg-primary-light border-primary/30 shadow-xs'
                           : isDone

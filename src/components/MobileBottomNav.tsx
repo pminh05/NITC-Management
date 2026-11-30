@@ -140,7 +140,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               setIsActionSheetOpen(!isActionSheetOpen);
               if (isMoreDrawerOpen) setIsMoreDrawerOpen(false);
             }}
-            className={`w-12 h-12 -mt-5 rounded-full bg-primary text-white shadow-lg shadow-primary/30 border-2 border-white flex items-center justify-center transition-all duration-200 active:scale-90 hover:scale-105 cursor-pointer ${
+            className={`w-12 h-12 -mt-5 rounded-full bg-primary text-white shadow-lg shadow-primary/30 border-2 border-white flex items-center justify-center transition duration-200 active:scale-[0.97] cursor-pointer ${
               isActionSheetOpen ? 'rotate-45' : 'rotate-0'
             }`}
             title="Thao tác nhanh"
@@ -172,7 +172,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           <div className="relative">
             <Menu className="w-5 h-5 text-fg-2" />
             {overdueCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" />
             )}
           </div>
           <span className="text-xs font-bold text-fg-2 mt-0.5">Thêm</span>

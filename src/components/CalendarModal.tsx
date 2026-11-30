@@ -395,7 +395,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                   <div
                     key={t.id}
                     onClick={() => onOpenDetail?.(t)}
-                    className={`p-3 rounded-xl border transition-all duration-150 cursor-pointer shadow-sm hover:shadow-md hover:border-primary group ${
+                    className={`p-3 rounded-xl border transition duration-150 cursor-pointer shadow-sm hover:shadow-md hover:border-primary group ${
                       t.status === 'completed'
                         ? 'bg-surface-2 border-border opacity-80'
                         : isOverdue

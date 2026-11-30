@@ -697,7 +697,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                   return (
                     <div
                       key={task.tempId}
-                      className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 relative shadow-sm ${
+                      className={`p-4 sm:p-5 rounded-2xl border transition duration-200 relative shadow-sm ${
                         isMinhAmbiguity
                           ? 'border-2 border-warning-bar/30 bg-warning-bg'
                           : isAbsent

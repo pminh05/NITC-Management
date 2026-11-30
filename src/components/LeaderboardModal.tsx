@@ -234,7 +234,7 @@ export const LeaderboardModal: React.FC<{
                       </div>
                     </div>
                     <div className="h-2 w-full bg-surface rounded-full overflow-hidden">
-                      <div className={`h-full ${barColor} rounded-full transition-all duration-500`} style={{ width: `${rate}%` }} />
+                      <div className={`h-full ${barColor} rounded-full transition-[width] duration-500`} style={{ width: `${rate}%` }} />
                     </div>
                     <div className="flex items-center justify-between mt-1.5 text-xs text-muted">
                       <span>
