@@ -948,7 +948,7 @@ apiRouter.post('/meetings/publish', requireCan(canPublishMeeting, ONLY_MANAGERS)
     return { meeting: serializeMeeting(m), tasks: newTasks };
   });
 
-  // --- Sau khi commit: gửi thông báo (ngoài transaction, tránh deadlock SQLite) ---
+  // --- Sau khi commit: gửi thông báo (ngoài transaction, tránh giữ khóa CSDL lâu) ---
   for (const t of created.tasks) {
     const memberIds = t.assigneeIds?.length ? t.assigneeIds : [t.assigneeId];
     for (const memberId of memberIds) {

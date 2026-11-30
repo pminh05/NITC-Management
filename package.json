@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "db:backup": "node scripts/backup-db.mjs",
+    "db:backup": "tsx scripts/backup-db.ts",
+    "db:import": "tsx scripts/import-data.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "test:perm": "node scripts/test-permissions.cjs"
