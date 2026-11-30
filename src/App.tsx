@@ -878,6 +878,12 @@ export function App() {
 
       {/* 2. Vùng chính: header kính + nội dung */}
       <div className="relative flex min-w-0 flex-1 flex-col">
+        {/* Vệt sáng xanh phía sau header kính */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[360px] overflow-hidden">
+          <div className="absolute -left-[160px] -top-[220px] h-[420px] w-[620px] rounded-full bg-[var(--app-glow-1)] opacity-30 blur-[110px]" />
+          <div className="absolute -left-[60px] -top-[140px] h-[260px] w-[360px] rounded-full bg-[var(--app-glow-2)] opacity-[0.28] blur-[90px]" />
+        </div>
+
         <Header
           authMember={authMember}
           onLogout={handleLogout}
