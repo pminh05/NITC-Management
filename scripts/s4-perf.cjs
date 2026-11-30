@@ -1,5 +1,5 @@
 // Thử nghiệm S4 (đối chiếu KPI) + đo thời gian phản hồi API.
-// AN TOÀN: sao chép prisma/dev.db ra thư mục tạm, chạy máy chủ riêng ở cổng 3111 (DEMO_MODE, tắt AI và bộ lập lịch).
+// AN TOÀN: chép dữ liệu sang schema PostgreSQL tạm (xóa khi xong), chạy máy chủ riêng ở cổng 3111 (DEMO_MODE, tắt AI và bộ lập lịch).
 // Chạy: node scripts/s4-perf.cjs  -> in kết quả JSON ra màn hình
 const { spawn, execSync } = require('child_process');
 const fs = require('fs');
@@ -10,12 +10,10 @@ const PROJ = path.resolve(__dirname, '..');
 const PORT = 3111;
 const BASE = `http://localhost:${PORT}/api`;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'nitc-s4-'));
-const DB = path.join(TMP, 'copy.db');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-fs.copyFileSync(path.join(PROJ, 'prisma', 'dev.db'), DB);
-const env = { ...process.env, DATABASE_URL: `file:${DB.replace(/\\/g, '/')}` };
-execSync(`"${process.execPath}" "${path.join(PROJ, 'node_modules/prisma/build/index.js')}" migrate deploy`, { cwd: PROJ, env, stdio: 'pipe' });
+const tempDb = require('./lib/temp-db.cjs').createTempDb('s4');
+const env = { ...process.env, DATABASE_URL: tempDb.url };
 
 const child = spawn(process.execPath, [path.join(PROJ, 'node_modules/tsx/dist/cli.mjs'), 'server.ts'], {
   cwd: PROJ,
@@ -23,7 +21,7 @@ const child = spawn(process.execPath, [path.join(PROJ, 'node_modules/tsx/dist/cl
     JWT_SECRET: 'test-only-secret-0123456789-abcdefghijklmnopqrstuvwxyz', ALLOW_DESTRUCTIVE_ADMIN: 'false' },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
-const kill = () => { try { process.platform === 'win32' ? execSync(`taskkill /PID ${child.pid} /T /F`, { stdio: 'ignore' }) : child.kill('SIGKILL'); } catch {} };
+const kill = () => { tempDb.drop(); try { process.platform === 'win32' ? execSync(`taskkill /PID ${child.pid} /T /F`, { stdio: 'ignore' }) : child.kill('SIGKILL'); } catch {} };
 
 const ymdVN = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 const pct = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))]; };

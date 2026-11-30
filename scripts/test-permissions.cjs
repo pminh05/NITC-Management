@@ -1,6 +1,6 @@
 // Bộ thử hồi quy: phân quyền + bảo mật tài khoản + chống sập.
-// AN TOÀN: tự sao chép prisma/dev.db ra thư mục tạm và chạy server riêng ở cổng 3111/3112 —
-// không đụng CSDL thật, không đụng server đang chạy ở cổng 3000.
+// AN TOÀN: chép dữ liệu hiện có sang schema PostgreSQL tạm (scripts/lib/temp-db.cjs), chạy server riêng ở cổng 3111/3112,
+// xóa schema tạm khi xong — không ghi vào CSDL thật, không đụng server đang chạy ở cổng 3000.
 // Chạy: npm run test:perm
 const { spawn, execSync } = require('child_process');
 const fs = require('fs');
@@ -11,26 +11,19 @@ const PROJ = path.resolve(__dirname, '..');
 const PASS = 'nitc123'; // mật khẩu mặc định của dự án (server/config.ts)
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'nitc-test-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const dbUrl = (file) => `file:${file.replace(/\\/g, '/')}`;
-/** Sao chép prisma/dev.db rồi áp mọi migration còn thiếu lên BẢN SAO (không đụng CSDL thật). */
-function copyAndMigrate(target) {
-  fs.copyFileSync(path.join(PROJ, 'prisma', 'dev.db'), target);
-  execSync(`"${process.execPath}" "${path.join(PROJ, 'node_modules/prisma/build/index.js')}" migrate deploy`, {
-    cwd: PROJ,
-    env: { ...process.env, DATABASE_URL: dbUrl(target) },
-    stdio: 'pipe',
-  });
-}
+const { createTempDb } = require('./lib/temp-db.cjs');
+const tempDbs = [];
 
-function startServer(port, dbName, extraEnv) {
-  const db = path.join(TMP, dbName);
-  copyAndMigrate(db);
+function startServer(port, label, extraEnv) {
+  const db = createTempDb(label);
+  tempDbs.push(db);
   const child = spawn(process.execPath, [path.join(PROJ, 'node_modules/tsx/dist/cli.mjs'), 'server.ts'], {
     cwd: PROJ,
     env: {
       ...process.env,
       PORT: String(port),
-      DATABASE_URL: `file:${db.replace(/\\/g, '/')}`,
+      DATABASE_URL: db.url,
+      BACKUP_DIR: path.join(TMP, 'backups'),
       SCHEDULER_ENABLED: 'false',
       NODE_ENV: 'production', // không khởi động Vite thứ hai
       OPENAI_API_KEY: '',
@@ -90,7 +83,7 @@ function check(id, who, what, cond, note = '') {
 }
 
 async function mainSuite() {
-  const s = startServer(3111, 'main.db', { DEMO_MODE: 'true' });
+  const s = startServer(3111, 'perm', { DEMO_MODE: 'true' });
   try {
     if (!(await s.ready())) { console.log('SERVER KHÔNG KHỞI ĐỘNG\n' + s.log); process.exitCode = 1; return; }
     const call = s.call;
@@ -366,7 +359,7 @@ async function mainSuite() {
 }
 
 async function accountSuite() {
-  const s = startServer(3112, 'account.db', { DEMO_MODE: 'false', ALLOW_DESTRUCTIVE_ADMIN: 'true' });
+  const s = startServer(3112, 'acct', { DEMO_MODE: 'false', ALLOW_DESTRUCTIVE_ADMIN: 'true' });
   try {
     if (!(await s.ready())) { console.log('SERVER (tài khoản) KHÔNG KHỞI ĐỘNG\n' + s.log); process.exitCode = 1; return; }
     const call = s.call;
@@ -424,11 +417,9 @@ async function accountSuite() {
 }
 
 (async () => {
-  // Lấy 3 email mẫu từ bản sao CSDL (chủ nhiệm, một thành viên, một người khác) cho bộ thử tài khoản
+  // Lấy 3 email mẫu (chủ nhiệm, một thành viên, một người khác) cho bộ thử tài khoản — chỉ đọc CSDL chính
   const { PrismaClient } = require(path.join(PROJ, 'node_modules/@prisma/client'));
-  const probe = path.join(TMP, 'probe.db');
-  copyAndMigrate(probe);
-  const p = new PrismaClient({ datasources: { db: { url: `file:${probe.replace(/\\/g, '/')}` } } });
+  const p = new PrismaClient();
   const ms = await p.member.findMany({ where: { status: 'active' }, orderBy: { name: 'asc' } });
   await p.$disconnect();
   const tv = ms.filter((m) => m.role === 'Thành viên');
@@ -450,4 +441,4 @@ async function accountSuite() {
   if (bad.length) process.exitCode = 1;
 })()
   .catch((e) => { console.error('LỖI BỘ THỬ', e); process.exitCode = 1; })
-  .finally(() => { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {} setTimeout(() => process.exit(process.exitCode || 0), 500); });
+  .finally(() => { for (const db of tempDbs) db.drop(); try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {} setTimeout(() => process.exit(process.exitCode || 0), 500); });
