@@ -197,6 +197,16 @@ async function mainSuite() {
     rec('D11', 'TV_SK', 'nộp lần hai khi đang chờ duyệt', 409, await call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'submit_evidence', report: 'nộp đè' }));
     rec('D11', 'TB_SK', 'nhắc việc đang chờ duyệt', 409, await call(T.TB_SK, 'POST', `/tasks/${tQ.id}/remind`, {}));
     { const r = await call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'request_update', note: 'sửa link' }); check('D12', 'TV_SK', 'request_update khi chờ duyệt → trả về nhiệm vụ có yêu cầu đang chờ', r.status === 200 && r.data?.id === tQ.id && Boolean(r.data?.updateRequestedAt), `HTTP ${r.status}`); }
+    {
+      const replay = () => call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'request_update', note: 'sửa link' });
+      const results = await Promise.all([replay(), replay()]);
+      const inbox = await call(T.CN, 'GET', '/notifications');
+      const notices = inbox.data?.items?.filter((item) => item.type === 'update_request' && item.taskId === tQ.id);
+      check('D12a', 'TV_SK', 'gửi lại cùng yêu cầu chỉ phát một thông báo cho người duyệt',
+        results.every((r) => r.status === 200 && r.data?.updateRequestedAt === results[0].data?.updateRequestedAt) && notices?.length === 1);
+      rec('D12b', 'TV_SK', 'đổi ghi chú khi yêu cầu cũ còn chờ', 409,
+        await call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'request_update', note: 'ghi chú khác' }));
+    }
     rec('D12', 'TB_HT', 'respond_update việc ban khác', 403, await call(T.TB_HT, 'PUT', `/tasks/${tQ.id}`, { action: 'respond_update', feedback: 'x', decision: 'approve' }));
     rec('D12', 'PB_SK', 'respond_update cho phép sửa', 200, await call(T.PB_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'respond_update', feedback: 'ok sửa đi', decision: 'approve' }));
     rec('D12', 'TV_SK', 'nộp lại sau khi được phép cập nhật', 200, await call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'submit_evidence', report: 'bản mới' }));

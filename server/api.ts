@@ -636,22 +636,39 @@ apiRouter.put('/tasks/:id', requireAuth, async (req: Request, res: Response) => 
   if (input.action === 'request_update') {
     assertCan(canSubmitEvidence(me, task), 'Chỉ người được giao việc mới được xin cập nhật minh chứng');
     assertTransition('request_update', task);
-    const note = (input.note || '').trim();
-    const updated = await prisma.task.update({
-      where: { id },
-      data: {
-        updateRequestedAt: now.toISOString(),
-        updateRequestNote: note || null,
-        updateRequestById: me.id,
-      },
-      include: TASK_INCLUDE,
+    const note = (input.note || '').trim() || null;
+    const updated = await prisma.$transaction(async (tx) => {
+      // Chỉ mở một yêu cầu trên lần nộp minh chứng hiện tại.
+      await tx.task.updateMany({
+        where: {
+          id,
+          status: 'pending_approval',
+          evidenceSubmittedAt: task.evidenceSubmittedAt,
+          assigneeId: task.assigneeId,
+          assigneeIds: task.assigneeIds,
+          updateRequestedAt: null,
+        },
+        data: {
+          updateRequestedAt: now.toISOString(),
+          updateRequestNote: note,
+          updateRequestById: me.id,
+          updateFeedback: null,
+        },
+      });
+      return tx.task.findUniqueOrThrow({ where: { id }, include: TASK_INCLUDE });
     });
+    assertCan(canSubmitEvidence(me, updated), 'Chỉ người được giao việc mới được xin cập nhật minh chứng');
+    assertTransition('request_update', updated);
+    if (!updated.updateRequestedAt || updated.evidenceSubmittedAt !== task.evidenceSubmittedAt ||
+        updated.updateRequestById !== me.id || (updated.updateRequestNote?.trim() || null) !== note) {
+      throw new HttpError(409, 'Yêu cầu cập nhật đã thay đổi hoặc đang được xử lý. Vui lòng tải lại nhiệm vụ.', 'UPDATE_REQUEST_CONFLICT');
+    }
     // Thông báo cho những người có quyền duyệt: Ban lãnh đạo + Trưởng/Phó ban của ban đó
-    await notifyReviewers(task, {
+    await notifyReviewers(updated, {
       type: 'update_request',
       title: '🔄 Yêu cầu cập nhật minh chứng',
-      body: `${me.name} muốn cập nhật minh chứng cho "${task.title}".${note ? ` Ghi chú: ${note}` : ''}`,
-      dedupeKey: `update_req:${task.id}:${now.getTime()}`,
+      body: `${me.name} muốn cập nhật minh chứng cho "${updated.title}".${note ? ` Ghi chú: ${note}` : ''}`,
+      dedupeKey: `update_req:${id}:${Date.parse(updated.updateRequestedAt)}`,
     }, me.id);
     return res.json(serializeTask(updated));
   }
