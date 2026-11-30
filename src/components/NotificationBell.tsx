@@ -244,7 +244,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
                     <span className={`truncate text-[13px] ${!n.readAt ? 'font-semibold text-fg' : 'font-medium text-fg-2'}`}>
-                      {n.title}
+                      {n.title.replace(/^(?:\p{Extended_Pictographic}\uFE0F?\s*)+/u, '')}
                     </span>
                     {!n.readAt && <span className="size-2 shrink-0 rounded-full bg-primary" />}
                   </span>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BellRing, ChevronRight, Eye, EyeOff, Info, Loader2, ShieldCheck, ScrollText, TriangleAlert } from 'lucide-react';
+import { DeptIcon } from './ui/DeptIcon';
 import { api, setToken } from '../api/client';
 import { Member } from '../types';
 import { BrandMark } from './ui/BrandMark';
@@ -13,7 +14,7 @@ interface LoginPageProps {
 interface DemoAccount {
   label: string;
   email: string;
-  icon: string;
+  department: string;
 }
 
 interface AuthConfig {
@@ -255,9 +256,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, notice }) => {
                       disabled={loading}
                       className="group flex h-11 w-full items-center gap-3 px-3.5 text-left transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                     >
-                      <span className="text-[16px]" aria-hidden="true">
-                        {acc.icon}
-                      </span>
+                      <DeptIcon dept={acc.department} className="size-4 shrink-0 text-muted" />
                       <span className="min-w-0 flex-1 truncate text-[14px] text-fg-2 group-hover:text-fg">{acc.label}</span>
                       <ChevronRight className="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-fg" />
                     </button>

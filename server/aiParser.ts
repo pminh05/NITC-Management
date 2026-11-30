@@ -328,7 +328,7 @@ function fallbackParseBBH(bbhText: string, members: any[], meetingDateStr: strin
         rawAssigneeText = 'Minh (Phát hiện trùng tên nhiều thành viên)';
         suggestedAssigneeId = '';
         suggestedAssigneeName = '';
-        warningMessages.push('⚠️ Quy tắc "Minh": Trùng tên với nhiều thành viên. Vui lòng chọn chính xác người phụ trách.');
+        warningMessages.push('Quy tắc "Minh": Trùng tên với nhiều thành viên. Vui lòng chọn chính xác người phụ trách.');
       }
     }
 
@@ -337,7 +337,7 @@ function fallbackParseBBH(bbhText: string, members: any[], meetingDateStr: strin
     for (const abs of absentees) {
       if (personToCheck && (abs.toLowerCase().includes(personToCheck.toLowerCase()) || personToCheck.toLowerCase().includes(abs.toLowerCase()))) {
         isAbsentee = true;
-        warningMessages.push(`🚨 Cảnh báo vắng mặt: ${personToCheck} nằm trong danh sách VẮNG HỌP của biên bản này!`);
+        warningMessages.push(`Cảnh báo vắng mặt: ${personToCheck} nằm trong danh sách VẮNG HỌP của biên bản này`);
         break;
       }
     }
