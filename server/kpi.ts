@@ -3,6 +3,7 @@ import { AuthMember } from './auth';
 import { isLeadership } from './permissions';
 import { getSettings } from './settings';
 import { todayVN, ymdVN } from '../shared/time';
+import { taskAssigneeIds } from '../shared/permissions';
 
 // ===== G3: KPI thành viên — tự tính từ dữ liệu công việc =====
 // Thang điểm (quy tắc nghiệp vụ NITC, sẽ đưa vào Settings ở G5):
@@ -121,15 +122,8 @@ export async function computeKpi(me: AuthMember): Promise<{
   }
 
   for (const t of tasks) {
-    let ids: string[] = [t.assigneeId];
-    try {
-      const parsed = JSON.parse(t.assigneeIds);
-      if (Array.isArray(parsed) && parsed.length > 0) ids = parsed;
-    } catch {
-      // fallback 1 người
-    }
     const points = scoreTaskFor(t, rules);
-    for (const id of ids) {
+    for (const id of taskAssigneeIds(t)) {
       const row = rows.get(id);
       if (!row) continue;
       row.total += 1;
