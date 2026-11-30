@@ -481,12 +481,12 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                   {copiedRaw ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-success" />
-                      <span className="text-[11px] text-success font-semibold">Đã copy</span>
+                      <span className="text-xs text-success font-semibold">Đã copy</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5 text-muted" />
-                      <span className="text-[11px] font-medium hidden sm:inline">Sao chép</span>
+                      <span className="text-xs font-medium hidden sm:inline">Sao chép</span>
                     </>
                   )}
                 </button>
@@ -506,7 +506,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                   {searchTerm && (
                     <button
                       onClick={() => setSearchTerm('')}
-                      className="text-[11px] text-muted hover:text-fg px-1"
+                      className="text-xs text-muted hover:text-fg px-1"
                       aria-label="Xóa từ khóa tìm kiếm"
                     >
                       <X className="size-3.5" aria-hidden="true" />
@@ -569,7 +569,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
 
                       <div className="space-y-2">
                         <div>
-                          <span className="text-[11px] font-semibold text-muted block mb-1">
+                          <span className="text-xs font-semibold text-muted block mb-1">
                             Có mặt tham gia ({rawAttendees.length}):
                           </span>
                           <div className="flex flex-wrap gap-1.5">
@@ -577,7 +577,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               rawAttendees.map((name, i) => (
                                 <span
                                   key={i}
-                                  className="px-2 py-0.5 bg-surface-2 text-fg rounded-md text-[11px] font-medium border border-border"
+                                  className="px-2 py-0.5 bg-surface-2 text-fg rounded-md text-xs font-medium border border-border"
                                 >
                                   {name}
                                 </span>
@@ -590,14 +590,14 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
 
                         {rawAbsentees.length > 0 && (
                           <div className="pt-1">
-                            <span className="text-[11px] font-semibold text-danger block mb-1">
+                            <span className="text-xs font-semibold text-danger block mb-1">
                               Vắng mặt ({rawAbsentees.length}):
                             </span>
                             <div className="flex flex-wrap gap-1.5">
                               {rawAbsentees.map((name, i) => (
                                 <span
                                   key={i}
-                                  className="px-2 py-0.5 bg-danger-bg text-danger rounded-md text-[11px] font-bold border border-danger-bar/30"
+                                  className="px-2 py-0.5 bg-danger-bg text-danger rounded-md text-xs font-bold border border-danger-bar/30"
                                 >
                                   {name}
                                 </span>
@@ -879,7 +879,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               Vắng mặt: <strong>{task.suggestedAssigneeName}</strong> có trong danh sách vắng họp của biên bản này
                             </span>
                           </div>
-                          <span className="text-[11px] text-danger font-bold self-start sm:self-auto">
+                          <span className="text-xs text-danger font-bold self-start sm:self-auto">
                             Cân nhắc chọn lại người khác bên dưới
                           </span>
                         </div>
@@ -907,7 +907,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               })
                             }
                           />
-                          <p className="text-[10px] text-muted font-medium mt-1">
+                          <p className="text-xs text-muted font-medium mt-1">
                             Người đầu tiên được chọn là người phụ trách chính nhận đôn đốc.
                           </p>
                         </div>
@@ -920,7 +920,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               <span>Hạn chót cụ thể (Deadline):</span>
                             </span>
                             {task.rawDeadlinetext && (
-                              <span className="text-[11px] text-muted font-normal italic">
+                              <span className="text-xs text-muted font-normal italic">
                                 (Gốc: {task.rawDeadlinetext})
                               </span>
                             )}

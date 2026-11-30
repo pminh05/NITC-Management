@@ -323,7 +323,7 @@ Hệ thống NITC Command Center`;
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 text-[11px] text-muted pt-1">
+                    <div className="grid grid-cols-2 text-xs text-muted pt-1">
                       <span>Đã xong: <strong className="text-success">{d.completed}</strong></span>
                       <span className="text-right">Quá hạn: <strong className="text-danger">{d.overdue}</strong></span>
                     </div>
@@ -341,7 +341,7 @@ Hệ thống NITC Command Center`;
                 </label>
 
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <span className={`hidden whitespace-nowrap text-[11px] sm:inline ${refreshError ? 'text-danger' : 'text-muted'}`}>
+                  <span className={`hidden whitespace-nowrap text-xs sm:inline ${refreshError ? 'text-danger' : 'text-muted'}`}>
                     {refreshError ? 'Không tải được tiến độ mới, thử lại' : `Số liệu lúc ${updatedAt}`}
                   </span>
                   <button
@@ -475,7 +475,7 @@ Hệ thống NITC Command Center`;
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                           log.type === 'weekly_summary'
                             ? 'bg-primary-light text-primary border border-primary/30'
                             : 'bg-danger-bg text-danger border border-danger-bar/30'
@@ -484,7 +484,7 @@ Hệ thống NITC Command Center`;
                         </span>
                         <span className="font-semibold text-fg">{log.subject}</span>
                       </div>
-                      <span className="text-[11px] text-muted">
+                      <span className="text-xs text-muted">
                         {new Date(log.sentAt).toLocaleString('vi-VN')}
                       </span>
                     </div>

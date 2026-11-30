@@ -131,7 +131,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                       <span className="font-mono text-info font-semibold">
                         {formatDateVN(m.date)}
                       </span>
-                      <span className="text-[11px] text-muted">
+                      <span className="text-xs text-muted">
                         {mTasks.length} nhiệm vụ
                       </span>
                     </div>
@@ -141,7 +141,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                     </h4>
 
                     <div className="mb-2">
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                      <span className={`text-xs px-1.5 py-0.5 rounded font-semibold ${
                         (m.department || 'Ban Chủ nhiệm') === 'Ban Chủ nhiệm'
                           ? 'bg-primary-light text-primary border border-primary/30'
                           : 'bg-warning-bg text-warning border border-warning-bar/30'
@@ -150,7 +150,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-muted">
+                    <div className="flex items-center justify-between text-xs text-muted">
                       <span>Chủ trì: {m.chairperson}</span>
                       <span className="text-success font-semibold">
                         {completedTasks.length}/{mTasks.length} Xong
@@ -205,7 +205,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                 {/* Printable Document Box */}
                 <div className="p-6 bg-surface text-fg dark:text-fg rounded-xl shadow-lg font-serif space-y-4 print:p-0 print:shadow-none">
                   {/* Official Header */}
-                  <div className="flex justify-between items-start text-[11px] pb-3 border-b border-border-strong dark:border-border leading-tight">
+                  <div className="flex justify-between items-start text-xs pb-3 border-b border-border-strong dark:border-border leading-tight">
                     <div className="text-center font-bold">
                       <p>CÂU LẠC BỘ CNTT NITC</p>
                       <p className="text-indigo-900">BAN ĐIỀU HÀNH CLB</p>
@@ -251,7 +251,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                     <p className="font-bold text-fg">6. Bảng phân công nhiệm vụ & Tiến độ thực tế:</p>
                     
                     <div className="border border-border-strong dark:border-border rounded overflow-hidden">
-                      <table className="w-full text-left border-collapse text-[11px]">
+                      <table className="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr className="bg-[#F2F4F7] dark:bg-surface-2 border-b border-border-strong dark:border-border text-fg dark:text-fg font-bold">
                             <th className="p-2 border-r border-border-strong dark:border-border w-8 text-center">STT</th>
@@ -273,7 +273,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                                 </td>
                                 <td className="p-2 border-r border-border-strong">
                                   <strong>{t.assigneeName}</strong>
-                                  <div className="text-[10px] text-muted">{t.department}</div>
+                                  <div className="text-xs text-muted">{t.department}</div>
                                 </td>
                                 <td className="p-2 border-r border-border-strong dark:border-border font-mono">
                                   {formatDateVN(t.deadline)}
@@ -307,13 +307,13 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                   <div className="grid grid-cols-2 text-center text-xs font-sans pt-6 pb-4">
                     <div>
                       <p className="font-bold">THƯ KÝ CUỘC HỌP</p>
-                      <p className="text-[11px] italic text-muted">(Ký và ghi rõ họ tên)</p>
+                      <p className="text-xs italic text-muted">(Ký và ghi rõ họ tên)</p>
                       <div className="h-12"></div>
                       <p className="font-semibold text-fg">{selectedMeeting.secretary || ''}</p>
                     </div>
                     <div>
                       <p className="font-bold">CHỦ TRÌ CUỘC HỌP</p>
-                      <p className="text-[11px] italic text-muted">(Ký và ghi rõ họ tên)</p>
+                      <p className="text-xs italic text-muted">(Ký và ghi rõ họ tên)</p>
                       <div className="h-12"></div>
                       <p className="font-semibold text-fg">{selectedMeeting.chairperson || ''}</p>
                     </div>

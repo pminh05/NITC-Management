@@ -172,11 +172,11 @@ export const LeaderboardModal: React.FC<{
                         <td className="p-3 font-semibold text-fg">
                           {m.name}
                           {isMe && (
-                            <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-primary-light text-primary font-bold">
+                            <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-primary-light text-primary font-bold">
                               tôi
                             </span>
                           )}
-                          <span className="block text-[10px] text-muted font-normal">{m.role}</span>
+                          <span className="block text-xs text-muted font-normal">{m.role}</span>
                         </td>
                         <td className="p-3 text-fg-2 whitespace-nowrap">
                           {m.department}
@@ -224,19 +224,19 @@ export const LeaderboardModal: React.FC<{
                         <DeptIcon dept={d.department} className="size-4 text-muted" />
                         <div>
                           <span className="text-sm font-bold text-fg">Ban {d.department}</span>
-                          <span className="text-[11px] text-muted ml-2">{d.memberCount} thành viên</span>
+                          <span className="text-xs text-muted ml-2">{d.memberCount} thành viên</span>
                         </div>
                         {i < 3 && <span className="text-xs font-medium text-muted tabular-nums">Hạng {i + 1}</span>}
                       </div>
                       <div className="text-right">
                         <span className={`text-base font-bold ${pointsColor(d.points)}`}>{d.points > 0 ? `+${d.points}` : d.points}</span>
-                        <span className="text-[10px] text-muted ml-1">điểm</span>
+                        <span className="text-xs text-muted ml-1">điểm</span>
                       </div>
                     </div>
                     <div className="h-2 w-full bg-surface rounded-full overflow-hidden">
                       <div className={`h-full ${barColor} rounded-full transition-all duration-500`} style={{ width: `${rate}%` }} />
                     </div>
-                    <div className="flex items-center justify-between mt-1.5 text-[11px] text-muted">
+                    <div className="flex items-center justify-between mt-1.5 text-xs text-muted">
                       <span>
                         {d.completed}/{d.total} việc hoàn thành (<strong className="text-fg-2">{rate}%</strong>)
                       </span>

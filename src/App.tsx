@@ -974,7 +974,7 @@ export function App() {
         <footer className="border-t border-border bg-surface py-3 pb-20 text-center text-xs text-muted lg:pb-3">
           <div className="flex w-full flex-col items-center justify-between gap-2 px-6 sm:flex-row">
             <span>NITC Command Center &copy; 2026 {clubName}</span>
-            <div className="flex items-center gap-4 text-[11px]">
+            <div className="flex items-center gap-4 text-xs">
               <span className="font-medium text-success">Máy chủ đang hoạt động</span>
               <span>Phiên bản 3.0</span>
             </div>

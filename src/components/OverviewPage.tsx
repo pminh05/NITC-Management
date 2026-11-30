@@ -418,7 +418,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                             left === 0 ? 'bg-warning-bg text-warning' : 'bg-surface-2 text-fg-2'
                           }`}
                         >
-                          <span className="text-[11px] font-medium leading-none">T{Number(mm)}</span>
+                          <span className="text-xs font-medium leading-none">T{Number(mm)}</span>
                           <span className="font-display text-[16px] font-bold leading-tight">{dd}</span>
                         </span>
                         <span className="min-w-0">

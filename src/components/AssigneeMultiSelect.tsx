@@ -147,7 +147,7 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
               type="button"
               onClick={() => onChange(safeMembers.map((m) => m.id))}
               disabled={safeMembers.length === 0}
-              className={`flex-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1 ${
+              className={`flex-1 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${
                 allSelected
                   ? 'bg-primary text-white shadow-xs'
                   : darkMode
@@ -162,7 +162,7 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
               type="button"
               onClick={() => onChange([])}
               disabled={safeSelectedIds.length === 0}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold disabled:opacity-40 transition cursor-pointer border ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold disabled:opacity-40 transition cursor-pointer border ${
                 darkMode
                   ? 'bg-surface-2 text-fg-2 hover:bg-[#F2F4F7] hover:text-fg border-border'
                   : 'bg-[#F2F4F7] text-muted hover:bg-[#EAECF0] border-border'
@@ -246,7 +246,7 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
                   </span>
                   {safeSelectedIds[0] === m.id && (
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold shrink-0 border ${
+                      className={`text-xs px-1.5 py-0.5 rounded-md font-bold shrink-0 border ${
                         darkMode
                           ? 'bg-warning-bg text-warning border-warning-bar/30'
                           : 'bg-amber-100 text-amber-800 border-amber-200'

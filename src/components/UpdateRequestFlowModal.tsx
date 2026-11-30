@@ -78,7 +78,7 @@ export const UpdateRequestFlowModal: React.FC<UpdateRequestFlowModalProps> = ({
               <div className="text-fg-2">
                 {task.updateRequestNote || '(Không ghi chú kèm theo)'}
               </div>
-              <div className="text-[10px] text-muted">Gửi lúc {formatDateVN(task.updateRequestedAt)}</div>
+              <div className="text-xs text-muted">Gửi lúc {formatDateVN(task.updateRequestedAt)}</div>
             </div>
           )}
 
@@ -131,7 +131,7 @@ export const UpdateRequestFlowModal: React.FC<UpdateRequestFlowModalProps> = ({
         {/* Footer */}
         {!isRespond && (
           <div className="px-5 py-3 border-t border-border bg-surface flex items-center justify-between">
-            <span className="text-[10px] text-muted">Yêu cầu gửi tới Chủ nhiệm & Trưởng ban bộ phận</span>
+            <span className="text-xs text-muted">Yêu cầu gửi tới Chủ nhiệm & Trưởng ban bộ phận</span>
             <button
               onClick={() => handleSubmit()}
               disabled={busy}

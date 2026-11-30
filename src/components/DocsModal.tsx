@@ -181,7 +181,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
             {d.name}
             <ExternalLink className="w-3 h-3 text-muted shrink-0" />
           </a>
-          <div className="text-[10px] text-muted flex items-center gap-2 mt-0.5">
+          <div className="text-xs text-muted flex items-center gap-2 mt-0.5">
             <span className={`px-1.5 py-0.5 rounded font-semibold ${
               d.department === 'Ban Chủ nhiệm'
                 ? 'bg-primary-light text-primary'
@@ -199,7 +199,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
             href={d.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-2 py-1 rounded bg-primary-light text-primary hover:bg-primary-light text-[10px] font-bold transition cursor-pointer"
+            className="px-2 py-1 rounded bg-primary-light text-primary hover:bg-primary-light text-xs font-bold transition cursor-pointer"
           >
             Mở
           </a>
@@ -321,7 +321,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
                   value={fUrl}
                   onChange={(e) => setFUrl(e.target.value)}
                   placeholder="https://drive.google.com/..."
-                  className="w-full px-3 py-1.5 bg-surface border border-border rounded-lg text-fg font-mono text-[11px] focus:outline-none focus:border-sky-500"
+                  className="w-full px-3 py-1.5 bg-surface border border-border rounded-lg text-fg font-mono text-xs focus:outline-none focus:border-sky-500"
                   required
                 />
               </div>
@@ -385,7 +385,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
         <div className="flex-1 overflow-y-auto p-4">
           {pinnedDocs.length > 0 && (
             <>
-              <div className="text-[10px] font-bold text-warning uppercase tracking-wider mb-2 flex items-center gap-1">
+              <div className="text-xs font-bold text-warning mb-2 flex items-center gap-1">
                 <Pin className="w-3 h-3 rotate-45" /> Được ghim
               </div>
               <div className="border border-border rounded-xl overflow-hidden mb-4">

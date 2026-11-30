@@ -70,7 +70,7 @@ export const QuickAddTaskModal: React.FC<QuickAddTaskModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-fg">Thêm Công Việc Nhanh</h3>
-              <p className="text-[11px] text-muted">Giao nhiệm vụ phát sinh trực tiếp vào bảng việc</p>
+              <p className="text-xs text-muted">Giao nhiệm vụ phát sinh trực tiếp vào bảng việc</p>
             </div>
           </div>
           <button

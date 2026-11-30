@@ -38,7 +38,7 @@ export class ErrorBoundary extends (React.Component as any) {
               Hệ thống đã tự động ngăn chặn sự cố màn hình trắng. Bạn có thể nhấn nút bên dưới để thử lại.
             </p>
             {this.state.error && (
-              <pre className="text-[11px] font-mono text-left bg-slate-50 border border-slate-200 p-3 rounded-lg overflow-x-auto text-red-600 max-h-32">
+              <pre className="text-xs font-mono text-left bg-slate-50 border border-slate-200 p-3 rounded-lg overflow-x-auto text-red-600 max-h-32">
                 {this.state.error.message}
               </pre>
             )}

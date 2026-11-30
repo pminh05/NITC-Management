@@ -118,7 +118,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       >
         <Bell className="size-5" />
         {unread > 0 && (
-          <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-bar px-1 text-[10px] font-bold text-white ring-2 ring-white">
+          <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-bar px-1 text-xs font-bold text-white ring-2 ring-white">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -133,7 +133,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           <div className="flex items-center gap-2">
             <span className="font-display text-sm font-bold text-fg">Thông báo</span>
             {unread > 0 && (
-              <span className="rounded-full bg-danger-bg px-1.5 py-0.5 text-[11px] font-semibold text-danger">
+              <span className="rounded-full bg-danger-bg px-1.5 py-0.5 text-xs font-semibold text-danger">
                 {unread} mới
               </span>
             )}
@@ -182,7 +182,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           >
             <span>Chưa đọc</span>
             {unread > 0 && (
-              <span className="rounded-full bg-danger-bg px-1.5 text-[11px] font-semibold text-danger">{unread}</span>
+              <span className="rounded-full bg-danger-bg px-1.5 text-xs font-semibold text-danger">{unread}</span>
             )}
           </button>
         </div>
@@ -190,7 +190,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         {/* Kênh nhận */}
         {prefsOpen && (
           <div className="space-y-1.5 border-b border-border bg-surface-2 px-4 py-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">Kênh nhận thông báo</div>
+            <div className="text-xs font-semibold text-muted">Kênh nhận thông báo</div>
             {Object.entries(CHANNEL_LABEL).map(([key, label]) => (
               <button
                 type="button"
@@ -206,7 +206,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                 {channel === key && <Check className="size-3.5" />}
               </button>
             ))}
-            <p className="pt-1 text-[11px] text-muted">
+            <p className="pt-1 text-xs text-muted">
               Email hoạt động khi máy chủ bật cấu hình SMTP (EMAIL_ENABLED=true). Kênh "email tổng hợp" gửi 1 email duy nhất lúc 20h mỗi ngày.
             </p>
           </div>
@@ -251,7 +251,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                   {n.body && (
                     <span className="mt-0.5 block line-clamp-2 whitespace-pre-line text-[12px] text-muted">{n.body}</span>
                   )}
-                  <span className="mt-1 flex items-center justify-between text-[11px]">
+                  <span className="mt-1 flex items-center justify-between text-xs">
                     <span className="text-muted">{timeAgoVN(n.createdAt)}</span>
                     {n.taskId && <span className="font-medium text-primary hover:underline">Chi tiết việc →</span>}
                   </span>

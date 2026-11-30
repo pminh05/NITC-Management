@@ -325,7 +325,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 value={importTermName}
                 onChange={(e) => setImportTermName(e.target.value)}
                 placeholder="2026-2027"
-                className={`w-24 px-2 py-1 bg-surface border rounded text-fg placeholder:text-muted focus:outline-none font-mono text-[11px] ${
+                className={`w-24 px-2 py-1 bg-surface border rounded text-fg placeholder:text-muted focus:outline-none font-mono text-xs ${
                   termNameValid || !importTermName ? 'border-border focus:border-sky-500' : 'border-danger-bar/30'
                 }`}
                 title="Định dạng YYYY-YYYY, VD: 2026-2027"
@@ -391,7 +391,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
               {importResult.mode === 'archive' ? ' (lưu trữ)' : ''} thành công: +{importResult.created} thành viên mới,
               cập nhật {importResult.updated}, bỏ qua {importResult.skipped}
             </div>
-            <div className="text-[11px] text-emerald-300/80">
+            <div className="text-xs text-emerald-300/80">
               {Object.entries(importResult.departments)
                 .map(([dept, n]) => `${dept}: ${n}`)
                 .join(' · ')}
@@ -400,7 +400,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 : ' — thành viên mới có tài khoản đăng nhập (mật khẩu mặc định nitc123)'}
             </div>
             {importResult.skippedRows.length > 0 && (
-              <div className="text-[11px] text-warning">
+              <div className="text-xs text-warning">
                 {importResult.skippedRows.slice(0, 3).join(' | ')}
                 {importResult.skippedRows.length > 3 ? ` … (+${importResult.skippedRows.length - 3})` : ''}
               </div>
@@ -606,7 +606,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                       </td>
                       <td className="p-3 font-semibold text-fg">
                         <div>{m.name}</div>
-                        <div className="text-[10px] font-mono text-muted" title="Mã định danh trong hệ thống">
+                        <div className="text-xs font-mono text-muted" title="Mã định danh trong hệ thống">
                           #{m.id.slice(-6)}
                         </div>
                       </td>
@@ -615,13 +615,13 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                       </td>
                       <td className="p-3 whitespace-nowrap">
                         {m.className ? (
-                          <span className="px-1.5 py-0.5 rounded bg-surface-2 text-fg-2 text-[10px] font-medium">
+                          <span className="px-1.5 py-0.5 rounded bg-surface-2 text-fg-2 text-xs font-medium">
                             {m.className}
                           </span>
                         ) : '—'}
                       </td>
                       <td className="p-3 whitespace-nowrap">
-                        <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-bold ${
+                        <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-bold ${
                           isLeader
                             ? 'bg-warning-bg text-warning border border-warning-bar/30'
                             : m.role === 'Trưởng ban'
@@ -638,7 +638,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                       </td>
                       <td className="p-3 font-mono text-muted whitespace-nowrap">
                         <div className="truncate max-w-[180px]" title={m.email}>{m.email}</div>
-                        {m.phone && <div className="text-[10px] text-muted">{m.phone}</div>}
+                        {m.phone && <div className="text-xs text-muted">{m.phone}</div>}
                       </td>
                       <td className="p-3 text-right space-x-1 whitespace-nowrap">
                         {canEditMember(viewer, m) && (

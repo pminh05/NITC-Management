@@ -109,7 +109,7 @@ export const EvidenceReviewModal: React.FC<EvidenceReviewModalProps> = ({
             <div className="p-3 bg-primary-light border border-primary/30 rounded-xl space-y-1">
               <div className="text-primary font-bold text-xs">Yêu cầu cập nhật từ thành viên</div>
               <div className="text-fg-2">{task.updateRequestNote || '(Không ghi chú kèm theo)'}</div>
-              <div className="text-[10px] text-muted">Gửi {formatDateTimeVN(task.updateRequestedAt)}</div>
+              <div className="text-xs text-muted">Gửi {formatDateTimeVN(task.updateRequestedAt)}</div>
             </div>
           )}
 
@@ -117,7 +117,7 @@ export const EvidenceReviewModal: React.FC<EvidenceReviewModalProps> = ({
           <div className="p-4 bg-surface-2 border border-border rounded-xl space-y-2">
             <div className="text-fg-2 font-semibold flex items-center justify-between">
               <span>Minh chứng do thành viên nộp:</span>
-              <span className="text-[11px] text-muted font-mono">
+              <span className="text-xs text-muted font-mono">
                 {task.verificationType === 'link_required' ? 'Loại: Link URL' : 'Loại: Báo cáo 2 câu'}
               </span>
             </div>

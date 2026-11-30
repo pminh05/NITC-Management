@@ -372,7 +372,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                             {stepItem.title}
                           </h4>
                         </div>
-                        <p className="text-[11px] text-muted mt-0.5 leading-snug line-clamp-1">
+                        <p className="text-xs text-muted mt-0.5 leading-snug line-clamp-1">
                           {stepItem.desc}
                         </p>
                       </div>
@@ -526,7 +526,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                   <span className="text-xs font-bold text-fg">
                     Bấm để tải ảnh biên bản họp (chọn nhiều ảnh) hoặc tệp PDF
                   </span>
-                  <p className="text-[11px] text-muted mt-0.5">JPG · PNG · WEBP (tự thu nhỏ trước khi gửi, tối đa 4 ảnh) · PDF tối đa 15 MB — hỗ trợ chữ in và chữ viết tay rõ</p>
+                  <p className="text-xs text-muted mt-0.5">JPG · PNG · WEBP (tự thu nhỏ trước khi gửi, tối đa 4 ảnh) · PDF tối đa 15 MB — hỗ trợ chữ in và chữ viết tay rõ</p>
                 </div>
                 <input
                   type="file"
@@ -574,7 +574,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                         alt={`Trang ${i + 1}`}
                         className="w-20 h-20 object-cover rounded-lg border border-border shadow-2xs"
                       />
-                      <span className="absolute top-1 left-1 text-[10px] font-bold bg-surface-2 text-fg px-1.5 py-0.5 rounded">
+                      <span className="absolute top-1 left-1 text-xs font-bold bg-surface-2 text-fg px-1.5 py-0.5 rounded">
                         Trang {i + 1}
                       </span>
                     </div>
@@ -637,7 +637,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                 <label className="text-xs font-bold text-fg">
                   Nội dung toàn văn biên bản cuộc họp:
                 </label>
-                <span className="text-[11px] text-muted font-mono">
+                <span className="text-xs text-muted font-mono">
                   {bbhText.split('\n').length} dòng | {bbhText.length} ký tự
                 </span>
               </div>
