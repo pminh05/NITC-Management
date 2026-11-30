@@ -724,7 +724,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               task.suggestedDepartment === 'Học thuật'
                                 ? 'bg-info-bg border-info-bar/30 text-info'
                                 : task.suggestedDepartment === 'Truyền thông'
-                                ? 'bg-pink-500/20 border-pink-500/40 text-pink-300'
+                                ? 'bg-violet-50 border-violet-200 text-violet-700'
                                 : task.suggestedDepartment === 'Sự kiện'
                                 ? 'bg-success-bg border-success-bar/30 text-success'
                                 : task.suggestedDepartment === 'Đối ngoại'

@@ -244,9 +244,9 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   // Nhãn màu ban
   const departmentColorMap: Record<Department, string> = {
     'Học thuật': 'bg-sky-50 text-sky-700 border-sky-200',
-    'Truyền thông': 'bg-pink-50 text-pink-700 border-pink-200',
+    'Truyền thông': 'bg-violet-50 text-violet-700 border-violet-200',
     'Sự kiện': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    'Đối ngoại': 'bg-purple-50 text-purple-700 border-purple-200',
+    'Đối ngoại': 'bg-blue-50 text-blue-700 border-blue-200',
     'Ban Chủ nhiệm': 'bg-amber-50 text-amber-800 border-amber-200',
   };
 

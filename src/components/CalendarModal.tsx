@@ -29,7 +29,7 @@ const STATUS_STYLE: Record<string, { dot: string; label: string }> = {
 
 const DEPARTMENT_STYLE: Record<string, string> = {
   'Học thuật': 'bg-info-bg text-info border-info-bar/30',
-  'Truyền thông': 'bg-pink-500/15 text-pink-300 border-pink-500/30',
+  'Truyền thông': 'bg-violet-50 text-violet-700 border-violet-200',
   'Sự kiện': 'bg-success-bg text-success border-success-bar/30',
   'Đối ngoại': 'bg-primary-light text-primary border-primary/30',
   'Ban Chủ nhiệm': 'bg-warning-bg text-warning border-warning-bar/30',
