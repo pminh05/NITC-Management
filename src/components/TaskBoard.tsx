@@ -44,10 +44,9 @@ interface TaskBoardProps {
   currentRole: Role;
   currentDepartment: Department;
   currentUserId: string;
-  selectedDeptProp?: string;
-  selectedStatusProp?: string;
-  onSelectDeptFilter?: (dept: string) => void;
-  onSelectStatusFilter?: (status: string) => void;
+  selectedDept: string;
+  selectedStatus: string;
+  onFilterChange: (department: string, status: string) => void;
   onOpenSubmitModal: (task: Task) => void;
   onOpenReviewModal: (task: Task) => void;
   onDeleteTask: (taskId: string) => void;
@@ -94,10 +93,9 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   currentRole,
   currentDepartment,
   currentUserId,
-  selectedDeptProp,
-  selectedStatusProp,
-  onSelectDeptFilter,
-  onSelectStatusFilter,
+  selectedDept,
+  selectedStatus,
+  onFilterChange,
   onOpenSubmitModal,
   onOpenReviewModal,
   onDeleteTask,
@@ -108,15 +106,15 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   onUpdateRequest,
   onRemindTask,
 }) => {
-  const [internalDept, setInternalDept] = useState<string>('all');
-  const [internalStatus, setInternalStatus] = useState<string>('all');
   const [onlyMyTasks, setOnlyMyTasks] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   // Lọc theo tháng của hạn chót: 'all' hoặc 'YYYY-MM'
   const [monthFilter, setMonthFilter] = useState<string>('all');
   const [showQuickAddModal, setShowQuickAddModal] = useState<boolean>(false);
   // Tab trạng thái chọn trên mobile trong chế độ Kanban
-  const [mobileKanbanTab, setMobileKanbanTab] = useState<'in_progress' | 'pending_approval' | 'overdue' | 'completed'>('in_progress');
+  const [localKanbanTab, setMobileKanbanTab] = useState<'in_progress' | 'pending_approval' | 'overdue' | 'completed'>('in_progress');
+
+  const mobileKanbanTab = selectedStatus === 'all' ? localKanbanTab : selectedStatus;
 
   // Lưu chế độ xem trong localStorage (mặc định: grid)
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
@@ -132,18 +130,8 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     localStorage.setItem('nitc_task_view', mode);
   };
 
-  const selectedDept = selectedDeptProp !== undefined ? selectedDeptProp : internalDept;
-  const selectedStatus = selectedStatusProp !== undefined ? selectedStatusProp : internalStatus;
-
-  const setDept = (dept: string) => {
-    if (onSelectDeptFilter) onSelectDeptFilter(dept);
-    setInternalDept(dept);
-  };
-
-  const setStatus = (status: string) => {
-    if (onSelectStatusFilter) onSelectStatusFilter(status);
-    setInternalStatus(status);
-  };
+  const setDept = (dept: string) => onFilterChange(dept, selectedStatus);
+  const setStatus = (status: string) => onFilterChange(selectedDept, status);
 
   // Đếm số việc được giao cho người dùng hiện tại
   const myTasksCount = useMemo(() => {
@@ -163,8 +151,8 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       if (selectedDept !== 'all' && task.department !== selectedDept) {
         return false;
       }
-      // Bộ lọc Trạng thái (chỉ áp dụng ở Grid và Table view)
-      if (viewMode !== 'kanban' && selectedStatus !== 'all' && task.status !== selectedStatus) {
+      // Bộ lọc trạng thái trên URL áp dụng cho mọi chế độ xem
+      if (selectedStatus !== 'all' && task.status !== selectedStatus) {
         return false;
       }
       // Bộ lọc Tháng (theo hạn chót)
@@ -187,7 +175,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       if (aDone !== bDone) return aDone ? 1 : -1;
       return a.deadline.localeCompare(b.deadline);
     });
-  }, [baseTasks, selectedDept, selectedStatus, searchQuery, viewMode, monthFilter]);
+  }, [baseTasks, selectedDept, selectedStatus, searchQuery, monthFilter]);
 
   // Các tháng có hạn chót (mới nhất trước), luôn có tháng hiện tại; kèm số việc mỗi tháng
   const monthOptions = useMemo(() => {
@@ -244,12 +232,11 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     selectedDept !== 'all' ||
     monthFilter !== 'all' ||
     Boolean(searchQuery.trim()) ||
-    (viewMode !== 'kanban' && selectedStatus !== 'all');
+    selectedStatus !== 'all';
 
   const clearFilters = () => {
     setOnlyMyTasks(false);
-    setDept('all');
-    setStatus('all');
+    onFilterChange('all', 'all');
     setMonthFilter('all');
     setSearchQuery('');
   };
@@ -492,8 +479,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
               selectedStatus={selectedStatus}
               selectedDept={selectedDept}
               onResetFilters={() => {
-                setDept('all');
-                setStatus('all');
+                onFilterChange('all', 'all');
                 setSearchQuery('');
                 setOnlyMyTasks(false);
               }}
@@ -523,7 +509,10 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={mobileKanbanTab === t.key}
-                onClick={() => setMobileKanbanTab(t.key)}
+                onClick={() => {
+                  setMobileKanbanTab(t.key);
+                  if (selectedStatus !== 'all') setStatus(t.key);
+                }}
                 className={`flex h-8 shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium transition cursor-pointer ${
                   mobileKanbanTab === t.key ? `${t.on} shadow-[0_1px_2px_rgba(16,24,40,0.08)]` : 'text-muted'
                 }`}
@@ -813,8 +802,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
               selectedStatus={selectedStatus}
               selectedDept={selectedDept}
               onResetFilters={() => {
-                setDept('all');
-                setStatus('all');
+                onFilterChange('all', 'all');
                 setSearchQuery('');
                 setOnlyMyTasks(false);
               }}

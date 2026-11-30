@@ -19,7 +19,7 @@ import {
 import { Department, Member, Task } from '../types';
 import { BrandMark } from './ui/BrandMark';
 
-export type MainView = 'overview' | 'board' | 'calendar' | 'leaderboard' | 'analytics' | 'docs' | 'meetings';
+import { pagePath, type MainView } from '../app/navigation';
 
 interface SidebarProps {
   authMember: Member;
@@ -30,13 +30,7 @@ interface SidebarProps {
   statusFilter: string;
   pendingCount: number;
   canManageMeetings: boolean;
-  onGoOverview: () => void;
-  onGoBoard: (dept: string, status: string) => void;
-  onOpenParser: () => void;
-  onOpenCalendar: () => void;
-  onOpenLeaderboard: () => void;
-  onOpenDashboard: () => void;
-  onOpenDocs: () => void;
+  onNavigate: (view: MainView, department?: string, status?: string) => void;
   onCollapse: () => void;
 }
 
@@ -56,19 +50,24 @@ const NavItem: React.FC<{
   icon: LucideIcon;
   label: string;
   active?: boolean;
+  href: string;
   onClick: () => void;
   trailing?: React.ReactNode;
-}> = ({ icon: Icon, label, active, onClick, trailing }) => (
-  <button
-    type="button"
-    onClick={onClick}
+}> = ({ icon: Icon, label, active, href, onClick, trailing }) => (
+  <a
+    href={href}
+    onClick={(event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      onClick();
+    }}
     aria-current={active ? 'page' : undefined}
     className={`${itemBase} ${active ? itemActive : itemIdle}`}
   >
     <Icon className="size-4 shrink-0" />
     <span className="min-w-0 flex-1 truncate">{label}</span>
     {trailing}
-  </button>
+  </a>
 );
 
 const Count: React.FC<{ value: number | string; active?: boolean }> = ({ value, active }) => (
@@ -84,16 +83,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   statusFilter,
   pendingCount,
   canManageMeetings,
-  onGoOverview,
-  onGoBoard,
-  onOpenParser,
-  onOpenCalendar,
-  onOpenLeaderboard,
-  onOpenDashboard,
-  onOpenDocs,
+  onNavigate,
   onCollapse,
 }) => {
   const onBoard = view === 'board';
+  const linkTo = (target: MainView, department = 'all', status = 'all') => ({
+    href: pagePath(target, department, status),
+    onClick: () => onNavigate(target, department, status),
+  });
   const boardAllActive = onBoard && deptFilter === 'all' && statusFilter !== 'pending_approval';
   const pendingActive = onBoard && deptFilter === 'all' && statusFilter === 'pending_approval';
 
@@ -121,19 +118,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <nav className="flex-1 overflow-y-auto px-3 pb-4">
         <p className="px-3 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">Điều hành</p>
-        <NavItem icon={LayoutDashboard} label="Tổng quan" active={view === 'overview'} onClick={onGoOverview} />
+        <NavItem icon={LayoutDashboard} label="Tổng quan" active={view === 'overview'} {...linkTo('overview')} />
         <NavItem
           icon={KanbanSquare}
           label="Bảng việc"
           active={boardAllActive}
-          onClick={() => onGoBoard('all', 'all')}
+          {...linkTo('board')}
           trailing={<Count value={loading ? '…' : tasks.length} active={boardAllActive} />}
         />
         <NavItem
           icon={Inbox}
           label="Chờ duyệt"
           active={pendingActive}
-          onClick={() => onGoBoard('all', 'pending_approval')}
+          {...linkTo('board', 'all', 'pending_approval')}
           trailing={
             pendingCount > 0 ? (
               <span className="shrink-0 rounded-full bg-warning-bg px-1.5 text-[12px] font-medium tabular-nums text-warning">
@@ -142,11 +139,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             ) : undefined
           }
         />
-        {canManageMeetings && <NavItem icon={Sparkles} label="Biên bản họp (AI)" active={view === 'meetings'} onClick={onOpenParser} />}
-        <NavItem icon={CalendarDays} label="Lịch tổng" active={view === 'calendar'} onClick={onOpenCalendar} />
-        <NavItem icon={Trophy} label="Bảng xếp hạng" active={view === 'leaderboard'} onClick={onOpenLeaderboard} />
-        <NavItem icon={BarChart3} label="Phân tích" active={view === 'analytics'} onClick={onOpenDashboard} />
-        <NavItem icon={FolderOpen} label="Kho tài liệu" active={view === 'docs'} onClick={onOpenDocs} />
+        {canManageMeetings && <NavItem icon={Sparkles} label="Biên bản họp (AI)" active={view === 'meetings'} {...linkTo('meetings')} />}
+        <NavItem icon={CalendarDays} label="Lịch tổng" active={view === 'calendar'} {...linkTo('calendar')} />
+        <NavItem icon={Trophy} label="Bảng xếp hạng" active={view === 'leaderboard'} {...linkTo('leaderboard')} />
+        <NavItem icon={BarChart3} label="Phân tích" active={view === 'analytics'} {...linkTo('analytics')} />
+        <NavItem icon={FolderOpen} label="Kho tài liệu" active={view === 'docs'} {...linkTo('docs')} />
 
         <p className="px-3 pb-1.5 pt-5 text-[11px] font-semibold uppercase tracking-wider text-muted">Các ban</p>
         {DEPARTMENTS.map(({ name, icon }) => {
@@ -158,7 +155,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               icon={icon}
               label={name}
               active={active}
-              onClick={() => onGoBoard(name, 'all')}
+              {...linkTo('board', name)}
               trailing={<Count value={loading ? '…' : count} active={active} />}
             />
           );

@@ -32,7 +32,8 @@ import { UpdateRequestFlowModal } from './components/UpdateRequestFlowModal';
 import { QuickAddTaskModal } from './components/QuickAddTaskModal';
 import { RemindConfirmModal } from './components/RemindConfirmModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { Sidebar, MainView } from './components/Sidebar';
+import { Sidebar } from './components/Sidebar';
+import { usePageNavigation, type MainView } from './app/navigation';
 import { OverviewPage } from './components/OverviewPage';
 import { ChangePasswordModal } from './components/ChangePasswordModal';
 
@@ -110,6 +111,8 @@ export function App() {
   const isLeadership = isLeadershipRole(actor);
   // Ban quản lý được họp riêng & ban hành việc của ban mình
   const canManageMeetings = canPublishMeeting(actor);
+  const { view: mainView, department: sidebarDeptFilter, status: sidebarStatusFilter, navigate } =
+    usePageNavigation(authMember ? canManageMeetings : undefined);
 
   // ===== 1b. Nhiệm kỳ & roster =====
   const [terms, setTerms] = useState<Term[]>([]);
@@ -399,7 +402,7 @@ export function App() {
       setIsFilterOpen(false);
       setParsedMeetingData(null);
       setParsedDraftTasks([]);
-      setMainView('board');
+      goBoard('all', 'all');
 
       try {
         confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
@@ -780,8 +783,6 @@ export function App() {
   const completionRate = totalTasksCount > 0 ? Math.round((completedCount / totalTasksCount) * 100) : 0;
 
   // Selected quick filter from sidebar
-  const [sidebarDeptFilter, setSidebarDeptFilter] = useState<string>('all');
-  const [sidebarStatusFilter, setSidebarStatusFilter] = useState<string>('all');
 
   // Trạng thái hiển thị thanh sidebar (cho phép ẩn/hiện, lưu vào localStorage)
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => {
@@ -794,20 +795,13 @@ export function App() {
   });
 
   // Màn chính: Tổng quan (mặc định) hoặc Bảng việc
-  const [mainView, setMainView] = useState<MainView>('overview');
-  const goOverview = () => {
-    setMainView('overview');
-    window.scrollTo({ top: 0 });
-  };
-  const goView = (view: MainView) => {
-    setMainView(view);
+  const goOverview = () => goView('overview');
+  const goView = (view: MainView, department = 'all', status = 'all') => {
+    navigate(view, department, status);
     window.scrollTo({ top: 0 });
   };
   const goBoard = (dept: string, status: string) => {
-    setSidebarDeptFilter(dept);
-    setSidebarStatusFilter(status);
-    setMainView('board');
-    window.scrollTo({ top: 0 });
+    goView('board', dept, status);
   };
 
   const handleToggleSidebar = () => {
@@ -876,13 +870,7 @@ export function App() {
           statusFilter={sidebarStatusFilter}
           pendingCount={pendingApprovalsCount}
           canManageMeetings={canManageMeetings}
-          onGoOverview={goOverview}
-          onGoBoard={goBoard}
-          onOpenParser={() => goView('meetings')}
-          onOpenCalendar={() => goView('calendar')}
-          onOpenLeaderboard={() => goView('leaderboard')}
-          onOpenDashboard={() => goView('analytics')}
-          onOpenDocs={() => goView('docs')}
+          onNavigate={goView}
           onCollapse={handleToggleSidebar}
         />
       )}
@@ -947,10 +935,9 @@ export function App() {
               currentRole={currentRole}
               currentDepartment={currentDepartment}
               currentUserId={currentUserId}
-              selectedDeptProp={sidebarDeptFilter}
-              selectedStatusProp={sidebarStatusFilter}
-              onSelectDeptFilter={setSidebarDeptFilter}
-              onSelectStatusFilter={setSidebarStatusFilter}
+              selectedDept={sidebarDeptFilter}
+              selectedStatus={sidebarStatusFilter}
+              onFilterChange={(dept, status) => navigate('board', dept, status)}
               onOpenSubmitModal={handleOpenSubmitModal}
               onOpenReviewModal={handleOpenReviewModal}
               onDeleteTask={handleDeleteTask}
