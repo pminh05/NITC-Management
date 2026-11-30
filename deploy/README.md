@@ -12,7 +12,7 @@ Trình duyệt ──► Vercel (giao diện React tĩnh, dist/client)
 - **Railway** chạy backend như một tiến trình liên tục, nên cron (quét hạn 6h, thư tổng hợp 20h, báo cáo tuần) và thông báo thời gian thực vẫn hoạt động như khi chạy trên máy.
 - **PostgreSQL** do Railway quản lý, có sao lưu ở cấp dịch vụ.
 
-Tệp cấu hình đã có trong repo: `vercel.json` (build, thư mục xuất, chuyển mọi đường dẫn về `index.html`), `railway.json` (build, chạy migration trước khi deploy, lệnh chạy, kiểm tra sức khỏe `/api/health`).
+Tệp cấu hình đã có trong repo: `vercel.json` (build, thư mục xuất, chuyển mọi đường dẫn về `index.html`), `railway.json` (build, lệnh chạy, kiểm tra sức khỏe `/api/health`).
 
 ## 1. Railway: backend và CSDL
 
@@ -34,7 +34,7 @@ Tệp cấu hình đã có trong repo: `vercel.json` (build, thư mục xuất, 
 4. (Khuyến nghị) **+ New → Volume**, gắn vào dịch vụ backend ở `/data`. Bản sao lưu JSON tự tạo trước "Reset demo" hay "Import toàn bộ" sẽ nằm ở đây; không có volume thì các tệp này mất sau mỗi lần deploy.
 5. **Settings → Networking → Generate Domain** để có địa chỉ dạng `https://<tên>.up.railway.app`. Mở `https://<tên>.up.railway.app/api/health` phải thấy `{"status":"ok",...}`.
 
-Railway tự chạy theo `railway.json`: `npx prisma generate && npm run build` → `npx prisma migrate deploy` (tạo bảng) → `npm start`. Không cần đặt `PORT`, Railway tự cấp.
+Railway tự chạy theo `railway.json`: build bằng `npx prisma generate && npm run build`, rồi `npm start` (tự chạy `prisma migrate deploy` để tạo hoặc cập nhật bảng trước khi bật server). Không cần đặt `PORT`, Railway tự cấp.
 
 ## 2. Đưa dữ liệu lên
 
@@ -71,7 +71,7 @@ Có tên miền riêng: gắn vào Vercel (giao diện) và thêm vào `CORS_ORI
 
 ## Cập nhật, sao lưu, khôi phục
 
-- **Cập nhật**: push lên nhánh đã kết nối; Railway và Vercel tự build và deploy. Migration mới chạy tự động ở bước trước khi deploy.
+- **Cập nhật**: push lên nhánh đã kết nối; Railway và Vercel tự build và deploy. Migration mới chạy tự động mỗi lần server khởi động (`npm start`).
 - **Sao lưu**: bật sao lưu của dịch vụ Postgres trên Railway; thêm bản JSON định kỳ từ máy cá nhân:
   `npm run db:backup` với `DATABASE_URL` là `DATABASE_PUBLIC_URL` (tệp lưu ở `prisma/backups/`, chứa dữ liệu cá nhân thành viên, không đưa lên git).
 - **Khôi phục**: `npm run db:import -- <tệp .json> --replace` với `DATABASE_URL` trỏ tới CSDL cần khôi phục.
