@@ -352,8 +352,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {d.queue.length === 0 ? (
               <p className="px-5 py-10 text-center text-[14px] text-muted">Không có minh chứng nào chờ bạn duyệt.</p>
             ) : (
-              <ul className="divide-y divide-border">
-                {d.queue.slice(0, 6).map((t) => {
+              <ul className="max-h-[428px] divide-y divide-border overflow-y-auto overscroll-contain" aria-label="Việc chờ duyệt">
+                {d.queue.map((t) => {
                   const wait = Math.max(0, diffDays(submittedDay(t), today));
                   const ev = evidenceLabel(t);
                   return (
@@ -410,8 +410,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {d.upcoming.length === 0 ? (
               <p className="px-5 py-8 text-center text-[14px] text-muted">Không có việc nào đến hạn trong 7 ngày tới.</p>
             ) : (
-              <ul className="divide-y divide-border">
-                {d.upcoming.slice(0, 5).map((t) => {
+              <ul className="max-h-[300px] divide-y divide-border overflow-y-auto overscroll-contain" aria-label="Việc đến hạn 7 ngày tới">
+                {d.upcoming.map((t) => {
                   const left = diffDays(today, t.deadline.slice(0, 10));
                   const [, mm, dd] = t.deadline.slice(0, 10).split('-');
                   return (
@@ -453,8 +453,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {d.overdue.length === 0 ? (
               <p className="px-5 py-8 text-center text-[14px] text-muted">Không có việc quá hạn.</p>
             ) : (
-              <ul className="divide-y divide-border">
-                {d.overdue.slice(0, 4).map((t) => {
+              <ul className="max-h-[260px] divide-y divide-border overflow-y-auto overscroll-contain" aria-label="Việc quá hạn">
+                {d.overdue.map((t) => {
                   const late = diffDays(t.deadline.slice(0, 10), today);
                   return (
                     <li key={t.id} className="flex items-center gap-3 px-5 py-3">
