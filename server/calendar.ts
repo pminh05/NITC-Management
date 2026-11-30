@@ -2,9 +2,16 @@ import { Request, Response } from 'express';
 import { prisma } from './db';
 import { todayVN } from '../shared/time';
 import { canViewMeeting, canViewTask, taskAssigneeIds } from '../shared/permissions';
+import { effectiveStatus, type TaskStatus } from '../shared/taskState';
 
 // ===== G5: Xuất lịch ICS (Google Calendar / Apple Calendar) =====
-// GET /api/calendar.ics?token=JWT — deadline công việc (all-day) + các kỳ họp
+// GET /api/calendar.ics — deadline công việc (all-day) + các kỳ họp
+const taskStatusLabels: Record<TaskStatus, string> = {
+  completed: '✅ ĐÃ XONG',
+  pending_approval: '⏳ CHỜ DUYỆT',
+  overdue: '🚨 QUÁ HẠN',
+  in_progress: '📌 ĐANG LÀM',
+};
 
 function icsEscape(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
@@ -40,7 +47,7 @@ export async function calendarIcsHandler(req: Request, res: Response) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.deadline)) continue;
     const ids = taskAssigneeIds(t);
 
-    const status = t.status === 'completed' ? '✅ ĐÃ XONG' : t.deadline < today ? '🚨 QUÁ HẠN' : '📌 ĐANG LÀM';
+    const status = taskStatusLabels[effectiveStatus(t, today)];
     lines.push(
       'BEGIN:VEVENT',
       `UID:task-${t.id}@nitc-command-center`,
