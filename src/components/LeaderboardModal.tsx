@@ -223,7 +223,7 @@ export const LeaderboardModal: React.FC<{
                       <div className="flex items-center gap-2">
                         <DeptIcon dept={d.department} className="size-4 text-muted" />
                         <div>
-                          <span className="text-sm font-bold text-fg">Ban {d.department}</span>
+                          <span className="text-sm font-bold text-fg">{d.department.startsWith('Ban ') ? d.department : `Ban ${d.department}`}</span>
                           <span className="text-xs text-muted ml-2">{d.memberCount} thành viên</span>
                         </div>
                         {i < 3 && <span className="text-xs font-medium text-muted tabular-nums">Hạng {i + 1}</span>}

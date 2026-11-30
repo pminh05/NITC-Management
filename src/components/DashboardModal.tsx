@@ -139,10 +139,10 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
   const top5 = (kpi?.members || []).slice(0, 5);
 
   const statCards = [
-    { label: 'Tổng công việc', value: totalTasks, sub: `${meetings.length} kỳ họp đã lưu`, color: 'text-primary' },
-    { label: 'Hoàn thành', value: `${completionRate}%`, sub: `${counts.completed}/${totalTasks} việc`, color: 'text-emerald-500' },
-    { label: 'Quá hạn', value: counts.overdue, sub: 'Cần đôn đốc ngay', color: 'text-red-500' },
-    { label: 'Đang chờ duyệt', value: counts.pending_approval, sub: 'Minh chứng đợi nghiệm thu', color: 'text-amber-500' },
+    { label: 'Tổng công việc', value: totalTasks, sub: `${meetings.length} kỳ họp đã lưu`, color: 'text-fg' },
+    { label: 'Hoàn thành', value: `${completionRate}%`, sub: `${counts.completed}/${totalTasks} việc`, color: 'text-fg' },
+    { label: 'Quá hạn', value: counts.overdue, sub: 'Cần đôn đốc ngay', color: counts.overdue > 0 ? 'text-danger' : 'text-fg' },
+    { label: 'Đang chờ duyệt', value: counts.pending_approval, sub: 'Minh chứng đợi nghiệm thu', color: 'text-fg' },
   ];
 
   return (
@@ -180,7 +180,7 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
             {statCards.map((c) => (
               <div key={c.label} className="bg-surface-2 border border-border rounded-xl p-3.5">
                 <div className="text-muted">{c.label}</div>
-                <div className={`text-2xl font-bold mt-0.5 ${c.color}`}>{c.value}</div>
+                <div className={`text-2xl font-semibold mt-0.5 tabular-nums ${c.color}`}>{c.value}</div>
                 <div className="text-xs text-muted mt-1">{c.sub}</div>
               </div>
             ))}
@@ -235,7 +235,7 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
                   <div key={d.department}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-fg font-semibold">
-                        <DeptIcon dept={d.department} className="mr-1.5 inline size-3.5 align-[-2px] text-muted" />Ban {d.department}
+                        <DeptIcon dept={d.department} className="mr-1.5 inline size-3.5 align-[-2px] text-muted" />{d.department.startsWith('Ban ') ? d.department : `Ban ${d.department}`}
                         <span className="text-xs text-muted font-normal ml-1.5">{d.memberCount} TV</span>
                       </span>
                       <span className="text-xs text-muted">
