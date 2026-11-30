@@ -36,9 +36,22 @@ function resolveJwtSecret(): string {
   return crypto.randomBytes(48).toString('hex');
 }
 
+function parseTrustProxy(value: string | undefined): boolean | number | string {
+  const v = (value || '').trim();
+  if (!v || v === 'false') return false;
+  if (/^\d+$/.test(v)) return Number(v);
+  return v; // 'loopback', 'uniquelocal' hoặc danh sách IP/CIDR theo cú pháp của Express
+}
+
 export const config = {
   isProd,
   port: process.env.PORT ? Number(process.env.PORT) : 3000,
+
+  /**
+   * Chạy sau reverse proxy (Caddy/Nginx): đặt TRUST_PROXY=loopback (proxy cùng máy) hoặc số tầng proxy (1, 2...)
+   * để req.ip là IP thật của người dùng — bộ chặn dò mật khẩu đếm theo IP. Bỏ trống = không tin header X-Forwarded-For.
+   */
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   jwtSecret: resolveJwtSecret(),
   tokenTtl: '7d',
 
@@ -50,6 +63,9 @@ export const config = {
    * Chỉ bật khi demo/bảo vệ khóa luận — môi trường dùng thật phải để false.
    */
   demoMode: process.env.DEMO_MODE === 'true',
+
+  /** Họ tên thành viên dùng cho nút đăng nhập nhanh "Thành viên" (chế độ demo). Bỏ trống = tự chọn. */
+  demoMemberName: (process.env.DEMO_MEMBER_NAME || '').trim(),
 
   /** Cho phép "Reset demo" và "Import toàn bộ" (xóa sạch dữ liệu hiện có). Mặc định khóa. */
   allowDestructiveAdmin: process.env.ALLOW_DESTRUCTIVE_ADMIN === 'true',

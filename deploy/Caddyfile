@@ -1,0 +1,19 @@
+# Caddy: reverse proxy + HTTPS tự động (Let's Encrypt)
+# Thay nitc.example.com bằng tên miền thật (bản ghi A đã trỏ về IP máy chủ).
+# Cài: sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+
+nitc.example.com {
+	encode zstd gzip
+
+	# Luồng thông báo SSE: đẩy dữ liệu ngay, không gom bộ đệm
+	reverse_proxy /api/notifications/stream 127.0.0.1:3000 {
+		flush_interval -1
+	}
+
+	reverse_proxy 127.0.0.1:3000
+
+	# Ảnh/PDF biên bản gửi dạng base64 có thể tới ~25 MB
+	request_body {
+		max_size 30MB
+	}
+}

@@ -2,7 +2,7 @@ import { Request, Response, Router } from 'express';
 import { prisma } from './db';
 import { requireAuth } from './auth';
 import { canEditDoc, canPinDoc, canViewDoc, canWriteDocs, isLeadership, requireCan } from './permissions';
-import { asyncRouter, validate } from './http';
+import { asyncRouter, HttpError, validate } from './http';
 import { docCreateSchema, docUpdateSchema } from './schemas';
 
 // ===== G6: Kho tài liệu (link-based) =====
@@ -20,9 +20,13 @@ export function registerDocsRoutes(apiRouter: Router): void {
   docsRouter.get('/', async (req: Request, res: Response) => {
     const me = req.authMember!;
     const { termId, all } = req.query;
+    if ((termId !== undefined && (typeof termId !== 'string' || !termId.trim())) ||
+        (all !== undefined && all !== '0' && all !== '1')) {
+      throw new HttpError(400, 'Bộ lọc nhiệm kỳ không hợp lệ', 'VALIDATION');
+    }
     const where: Record<string, unknown> = {};
-    if (termId) where.termId = String(termId);
-    else if (!all) {
+    if (termId) where.termId = termId;
+    else if (all !== '1') {
       const activeTerm = await prisma.term.findFirst({ where: { isActive: true } });
       where.termId = activeTerm ? activeTerm.id : undefined;
     }
@@ -55,9 +59,12 @@ export function registerDocsRoutes(apiRouter: Router): void {
     const dept = isLeadership(me)
       ? (department || 'Ban Chủ nhiệm')
       : me.department; // TB/PB chỉ đăng cho ban mình
-    const activeTerm = termId
+    const targetTerm = termId
       ? await prisma.term.findUnique({ where: { id: termId } })
       : await prisma.term.findFirst({ where: { isActive: true } });
+    if (termId && !targetTerm) {
+      throw new HttpError(404, 'Không tìm thấy nhiệm kỳ của tài liệu', 'TERM_NOT_FOUND');
+    }
 
     const doc = await prisma.doc.create({
       data: {
@@ -65,7 +72,7 @@ export function registerDocsRoutes(apiRouter: Router): void {
         url,
         docType: docType && DOC_TYPES.includes(docType) ? docType : 'other',
         department: dept,
-        termId: activeTerm?.id ?? null,
+        termId: targetTerm?.id ?? null,
         label: label ? label.trim() : null,
         createdById: me.id,
       },

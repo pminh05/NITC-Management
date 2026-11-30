@@ -1,9 +1,17 @@
 import { Request, Response } from 'express';
 import { prisma } from './db';
 import { todayVN } from '../shared/time';
+import { canViewMeeting, canViewTask, taskAssigneeIds } from '../shared/permissions';
+import { effectiveStatus, type TaskStatus } from '../shared/taskState';
 
 // ===== G5: Xuất lịch ICS (Google Calendar / Apple Calendar) =====
-// GET /api/calendar.ics?token=JWT — deadline công việc (all-day) + các kỳ họp
+// GET /api/calendar.ics — deadline công việc (all-day) + các kỳ họp
+const taskStatusLabels: Record<TaskStatus, string> = {
+  completed: '✅ ĐÃ XONG',
+  pending_approval: '⏳ CHỜ DUYỆT',
+  overdue: '🚨 QUÁ HẠN',
+  in_progress: '📌 ĐANG LÀM',
+};
 
 function icsEscape(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
@@ -17,8 +25,6 @@ export async function calendarIcsHandler(req: Request, res: Response) {
   const me = req.authMember!;
   const today = todayVN();
   const stamp = today.replace(/-/g, '') + 'T000000Z';
-
-  const isLeadershipUser = me.role === 'Chủ nhiệm' || me.role === 'Phó Chủ nhiệm';
 
   // Phạm vi dữ liệu giống GET /tasks + /meetings (không phải lãnh đạo chỉ thấy ban mình)
   const tasks = await prisma.task.findMany({ include: { sourceMeeting: true } });
@@ -36,18 +42,12 @@ export async function calendarIcsHandler(req: Request, res: Response) {
 
   let eventCount = 0;
   for (const t of tasks) {
-    // Quyền xem: lãnh đạo tất cả; người khác: ban mình + việc giao mình + việc nhóm có mình
-    let ids: string[] = [t.assigneeId];
-    try {
-      const p = JSON.parse(t.assigneeIds);
-      if (Array.isArray(p) && p.length) ids = p;
-    } catch {}
-    const canView =
-      isLeadershipUser || t.department === me.department || ids.includes(me.id);
-    if (!canView) continue;
+    // Quyền xem giống hệt bảng việc (shared/permissions → canViewTask)
+    if (!canViewTask(me, t)) continue;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.deadline)) continue;
+    const ids = taskAssigneeIds(t);
 
-    const status = t.status === 'completed' ? '✅ ĐÃ XONG' : t.deadline < today ? '🚨 QUÁ HẠN' : '📌 ĐANG LÀM';
+    const status = taskStatusLabels[effectiveStatus(t, today)];
     lines.push(
       'BEGIN:VEVENT',
       `UID:task-${t.id}@nitc-command-center`,
@@ -67,7 +67,7 @@ export async function calendarIcsHandler(req: Request, res: Response) {
   }
 
   for (const m of meetings) {
-    const canView = isLeadershipUser || m.department === 'Ban Chủ nhiệm' || m.department === me.department;
+    const canView = canViewMeeting(me, m);
     if (!canView) continue;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date)) continue;
     lines.push(

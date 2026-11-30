@@ -5,7 +5,7 @@ import * as fs from 'fs';
 const BASE = 'http://localhost:3000';
 
 async function main() {
-  const img = fs.readFileSync('scripts/test-bbh-image.png');
+  const img = fs.readFileSync('scripts/archive/test-bbh-image.png');
   const dataUrl = `data:image/png;base64,${img.toString('base64')}`;
   console.log('Ảnh:', img.length, 'bytes -> base64', dataUrl.length, 'chars');
 

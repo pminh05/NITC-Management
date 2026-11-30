@@ -139,6 +139,11 @@ async function mainSuite() {
     const tHT2 = await mk('Học thuật', mTV_HT, '[TEST] việc HT 2');
 
     // ---- Giao việc
+    // ---- Phạm vi xem việc: thành viên chỉ thấy việc giao cho mình; Trưởng/Phó ban thấy cả ban
+    { const r = await call(T.TV_SK, 'GET', '/tasks'); const notMine = r.data.filter((t) => !(t.assigneeIds || []).includes(mTV_SK.id) && t.assigneeId !== mTV_SK.id); check('V8', 'TV_SK', 'thành viên chỉ thấy việc được giao cho mình', r.status === 200 && r.data.length > 0 && notMine.length === 0, `${r.data.length} việc, ${notMine.length} việc không phải của mình`); }
+    { const r = await call(T.TV_SK2 || await login(mTV_SK2.email), 'GET', `/tasks`); check('V8', 'TV cùng ban', 'không thấy việc của thành viên khác trong ban', !r.data.some((t) => t.id === tSK.id)); }
+    { const r = await call(T.TB_SK, 'GET', '/tasks'); const sk = all.filter((t) => t.department === 'Sự kiện').length; check('V8', 'TB_SK', 'Trưởng ban thấy mọi việc của ban mình', r.data.filter((t) => t.department === 'Sự kiện').length >= sk && r.data.some((t) => t.id === tSK.id)); }
+    rec('V8', 'TV cùng ban', 'PUT việc của người khác (không xem được)', 403, await call(await login(mTV_SK2.email), 'PUT', `/tasks/${tSK2.id}`, { action: 'request_update' }));
     rec('G1', 'TV_SK', 'POST /tasks', 403, await call(T.TV_SK, 'POST', '/tasks', { title: 'x', department: 'Sự kiện', deadline: future, assigneeId: mTV_SK.id }));
     rec('G2', 'TB_SK', 'POST /tasks ban mình', 201, await call(T.TB_SK, 'POST', '/tasks', { title: '[TEST] TB giao', department: 'Sự kiện', deadline: future, assigneeId: mTV_SK.id }));
     rec('G3', 'TB_SK', 'POST /tasks ban khác', 403, await call(T.TB_SK, 'POST', '/tasks', { title: 'x', department: 'Học thuật', deadline: future, assigneeId: mTV_HT.id }));
@@ -192,6 +197,16 @@ async function mainSuite() {
     rec('D11', 'TV_SK', 'nộp lần hai khi đang chờ duyệt', 409, await call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'submit_evidence', report: 'nộp đè' }));
     rec('D11', 'TB_SK', 'nhắc việc đang chờ duyệt', 409, await call(T.TB_SK, 'POST', `/tasks/${tQ.id}/remind`, {}));
     { const r = await call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'request_update', note: 'sửa link' }); check('D12', 'TV_SK', 'request_update khi chờ duyệt → trả về nhiệm vụ có yêu cầu đang chờ', r.status === 200 && r.data?.id === tQ.id && Boolean(r.data?.updateRequestedAt), `HTTP ${r.status}`); }
+    {
+      const replay = () => call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'request_update', note: 'sửa link' });
+      const results = await Promise.all([replay(), replay()]);
+      const inbox = await call(T.CN, 'GET', '/notifications');
+      const notices = inbox.data?.items?.filter((item) => item.type === 'update_request' && item.taskId === tQ.id);
+      check('D12a', 'TV_SK', 'gửi lại cùng yêu cầu chỉ phát một thông báo cho người duyệt',
+        results.every((r) => r.status === 200 && r.data?.updateRequestedAt === results[0].data?.updateRequestedAt) && notices?.length === 1);
+      rec('D12b', 'TV_SK', 'đổi ghi chú khi yêu cầu cũ còn chờ', 409,
+        await call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'request_update', note: 'ghi chú khác' }));
+    }
     rec('D12', 'TB_HT', 'respond_update việc ban khác', 403, await call(T.TB_HT, 'PUT', `/tasks/${tQ.id}`, { action: 'respond_update', feedback: 'x', decision: 'approve' }));
     rec('D12', 'PB_SK', 'respond_update cho phép sửa', 200, await call(T.PB_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'respond_update', feedback: 'ok sửa đi', decision: 'approve' }));
     rec('D12', 'TV_SK', 'nộp lại sau khi được phép cập nhật', 200, await call(T.TV_SK, 'PUT', `/tasks/${tQ.id}`, { action: 'submit_evidence', report: 'bản mới' }));
@@ -230,6 +245,24 @@ async function mainSuite() {
     rec('Q4', 'CN', 'POST /admin/reset khi chưa bật cờ', 403, await call(T.CN, 'POST', '/admin/reset'));
     rec('Q5', 'CN', 'POST /admin/import khi chưa bật cờ', 403, await call(T.CN, 'POST', '/admin/import', {}));
     check('Q6', 'CN', 'dữ liệu còn nguyên sau khi reset bị chặn', (await call(T.CN, 'GET', '/members')).data?.length === members.length);
+    // ---- Import Excel: file không hợp lệ không được tạo/đổi nhiệm kỳ
+    {
+      const XLSX = require(path.join(PROJ, 'node_modules/xlsx'));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['a', 'b'], ['1', '2']]), 'Học thuật');
+      const termsBefore = JSON.stringify((await call(T.CN, 'GET', '/terms')).data);
+      const fd = new FormData();
+      fd.append('file', new Blob([XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' })]), 'rong.xlsx');
+      fd.append('termName', '2030-2031');
+      const r = await fetch(s.base + '/members/import', { method: 'POST', headers: { Authorization: 'Bearer ' + T.CN }, body: fd });
+      const termsAfter = JSON.stringify((await call(T.CN, 'GET', '/terms')).data);
+      check('E2', 'CN', 'import file không có cột Tên/Email: báo lỗi, không tạo/đổi nhiệm kỳ', r.status === 400 && termsBefore === termsAfter, `HTTP ${r.status}`);
+      const fd2 = new FormData();
+      fd2.append('file', new Blob([XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' })]), 'x.xlsx');
+      fd2.append('termName', '2030-2032');
+      const r2 = await fetch(s.base + '/members/import', { method: 'POST', headers: { Authorization: 'Bearer ' + T.CN }, body: fd2 });
+      check('E2', 'CN', 'import tên nhiệm kỳ sai (2030-2032) bị từ chối', r2.status === 400);
+    }
     rec('Q7', 'TB_SK', 'đặt lại mật khẩu người khác', 403, await call(T.TB_SK, 'POST', `/members/${mTV_SK.id}/reset-password`));
 
     // ---- Kho tài liệu
@@ -238,6 +271,9 @@ async function mainSuite() {
     check('K2', 'PB_SK', 'POST /docs luôn lưu vào ban mình', dSK.status === 201 && dSK.data?.department === 'Sự kiện', `ban: ${dSK.data?.department}`);
     rec('K3', 'TB_HT', 'PUT /docs ban khác', 403, await call(T.TB_HT, 'PUT', `/docs/${dSK.data?.id}`, { name: 'hack' }));
     rec('K7', 'PB_SK', 'POST /docs url=javascript:', 400, await call(T.PB_SK, 'POST', '/docs', { name: 'x', url: 'javascript:alert(1)' }));
+    rec('K8', 'CN', 'POST /docs với mã nhiệm kỳ không tồn tại', 404,
+      await call(T.CN, 'POST', '/docs', { name: 'Tài liệu thử', url: 'https://example.test/docs', termId: 'missing-test-term' }));
+    rec('K9', 'CN', 'GET /docs với giá trị bộ lọc ngoài 0/1', 400, await call(T.CN, 'GET', '/docs?all=invalid'));
 
     // ---- Ban hành kỳ họp
     const pub = (dept, a, extra = {}) => ({ meeting: { title: '[TEST] họp', date: future }, tasks: [{ title: '[TEST] việc họp', suggestedDepartment: dept, suggestedAssigneeId: a.id, suggestedDeadline: future, ...extra }] });
@@ -266,7 +302,49 @@ async function mainSuite() {
     rec('M8', 'PCN', 'tạo thành viên vai trò Chủ nhiệm', 403, await call(T.PCN, 'POST', '/members', { name: 'x', role: 'Chủ nhiệm', department: 'Ban Chủ nhiệm', email: 'cn2@example.com' }));
     rec('M9', 'PCN', 'DELETE thành viên', 403, await call(T.PCN, 'DELETE', `/members/${mTV_SK2.id}`));
     rec('M9', 'TB_SK', 'PUT /members', 403, await call(T.TB_SK, 'PUT', `/members/${mTV_SK2.id}`, { name: 'x' }));
-    rec('M6', 'CN', 'POST /members hợp lệ', 201, await call(T.CN, 'POST', '/members', { name: 'Thành viên thử', role: 'Thành viên', department: 'Sự kiện', email: 'thu-nghiem@example.com' }));
+    const mNew = await call(T.CN, 'POST', '/members', { name: 'Thành viên thử', role: 'Thành viên', department: 'Sự kiện', email: 'thu-nghiem@example.com' });
+    rec('M6', 'CN', 'POST /members hợp lệ', 201, mNew);
+
+    // ---- Thêm lại người từng bị gỡ khỏi việc vẫn nhận thông báo "được giao việc"
+    {
+      const TVSK = T.TV_SK;
+      const count = async () => ((await call(TVSK, 'GET', '/notifications')).data?.items || []).filter((x) => x.type === 'task_assigned' && x.taskId === tSK2.id).length;
+      const before = await count();
+      await call(T.TB_SK, 'PUT', `/tasks/${tSK2.id}`, { action: 'update', assigneeIds: [mTV_SK2.id] });
+      await call(T.TB_SK, 'PUT', `/tasks/${tSK2.id}`, { action: 'update', assigneeIds: [mTV_SK2.id, mTV_SK.id] });
+      const after = await count();
+      check('T3', 'TB_SK', 'gỡ rồi thêm lại người phụ trách → người đó nhận thông báo mới', after === before + 1, `${before} → ${after} thông báo`);
+    }
+    // ---- Xóa thành viên: chặn khi có tên trong việc, kể cả chỉ làm cùng
+    {
+      await call(T.TB_SK, 'PUT', `/tasks/${tSK2.id}`, { action: 'update', assigneeIds: [mTV_SK2.id, mTV_SK.id, mNew.data.id] });
+      rec('M10', 'CN', 'xóa thành viên chỉ là người làm cùng một việc', 409, await call(T.CN, 'DELETE', `/members/${mNew.data.id}`));
+      const lone = await call(T.CN, 'POST', '/members', { name: 'Chưa có việc', role: 'Thành viên', department: 'Sự kiện', email: 'chua-co-viec@example.com' });
+      rec('M10', 'CN', 'xóa thành viên chưa có việc nào', 200, await call(T.CN, 'DELETE', `/members/${lone.data.id}`));
+    }
+    // ---- Nhiệm kỳ: không kích hoạt nhiệm kỳ trống; chỉ xóa được nhiệm kỳ trống, không phải hiện hành
+    {
+      const tNew = await call(T.CN, 'POST', '/terms', { name: '2030-2031' });
+      rec('Z1', 'CN', 'tạo nhiệm kỳ trống', 201, tNew);
+      rec('Z1', 'CN', 'đặt nhiệm kỳ trống làm hiện hành', 409, await call(T.CN, 'PUT', `/terms/${tNew.data.id}/activate`));
+      rec('Z1', 'PCN', 'xóa nhiệm kỳ', 403, await call(T.PCN, 'DELETE', `/terms/${tNew.data.id}`));
+      rec('Z1', 'CN', 'xóa nhiệm kỳ trống', 200, await call(T.CN, 'DELETE', `/terms/${tNew.data.id}`));
+      const active = (await call(T.CN, 'GET', '/terms')).data.find((t) => t.isActive);
+      rec('Z1', 'CN', 'xóa nhiệm kỳ hiện hành', 409, await call(T.CN, 'DELETE', `/terms/${active.id}`));
+      rec('Z1', 'CN', 'POST /terms 2030-2032 (năm không liên tiếp)', 400, await call(T.CN, 'POST', '/terms', { name: '2030-2032' }));
+    }
+    // ---- Cấu hình: giá trị sai bị từ chối thay vì lặng lẽ bỏ qua
+    rec('Q8', 'CN', 'PUT /settings giờ báo cáo = 30', 400, await call(T.CN, 'PUT', '/settings', { reportHour: 30 }));
+    rec('Q8', 'CN', 'PUT /settings điểm KPI là chữ', 400, await call(T.CN, 'PUT', '/settings', { kpiOnTime: 'abc' }));
+    rec('Q8', 'CN', 'PUT /settings tên CLB rỗng', 400, await call(T.CN, 'PUT', '/settings', { clubName: '  ' }));
+    // ---- KPI: việc duyệt nhanh tính theo ngày duyệt; sửa tiêu đề sau đó không đổi điểm
+    {
+      const kpiOf = async () => (await call(T.CN, 'GET', '/kpi')).data.members.find((x) => x.memberId === mTV_SK.id);
+      const k1 = await kpiOf();
+      await call(T.CN, 'PUT', `/tasks/${tQ2.id}`, { action: 'update', title: '[TEST] duyệt nhanh 2 (sửa tên)' });
+      const k2 = await kpiOf();
+      check('K8', 'CN', 'sửa tiêu đề việc đã duyệt nhanh không làm đổi điểm thi đua', k1 && k2 && k1.points === k2.points && k1.onTime === k2.onTime, `${k1?.points} → ${k2?.points} điểm`);
+    }
 
     // ---- Chống sập: dữ liệu sai kiểu phải trả 4xx, server vẫn sống
     rec('X1', 'CN', 'đổi email trùng người khác', 409, await call(T.CN, 'PUT', `/members/${mTV_SK.id}`, { email: mTB_SK.email }));
@@ -362,6 +440,8 @@ async function accountSuite() {
   const w = (v, n) => String(v).padEnd(n).slice(0, n);
   console.log('\n' + w('ID', 4) + w('Vai trò', 28) + w('Thao tác', 58) + w('K.vọng', 8) + w('Thực tế', 8) + w('KQ', 9) + 'Ghi chú');
   for (const r of rows) console.log(w(r.id, 4) + w(r.who, 28) + w(r.what, 58) + w(r.expect, 8) + w(r.actual, 8) + w(r.ok, 9) + r.note);
+  // Ghi kết quả đầy đủ (không cắt cột) ra JSON khi cần lập báo cáo: TEST_REPORT_JSON=<đường dẫn>
+  if (process.env.TEST_REPORT_JSON) fs.writeFileSync(process.env.TEST_REPORT_JSON, JSON.stringify({ date: new Date().toISOString(), rows }, null, 1));
   // TEST_REPORT=<tệp.json>: xuất toàn bộ kết quả để đưa vào báo cáo thử nghiệm
   if (process.env.TEST_REPORT) fs.writeFileSync(process.env.TEST_REPORT, JSON.stringify(rows, null, 1));
   const bad = rows.filter((r) => r.ok === 'LỆCH');
