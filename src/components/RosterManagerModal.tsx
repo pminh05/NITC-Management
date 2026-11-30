@@ -16,6 +16,7 @@ import {
 import { Department, ImportSummary, Member, Role, Term } from '../types';
 import { Actor, canDeleteMember, canEditMember, canManageTerms } from '../../shared/permissions';
 import { confirmDialog } from './ui/Feedback';
+import { Pagination, usePagination } from './ui/Pagination';
 
 interface RosterManagerModalProps {
   isOpen: boolean;
@@ -81,8 +82,6 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
   const [phone, setPhone] = useState('');
   const [studentId, setStudentId] = useState('');
   const [className, setClassName] = useState('');
-
-  if (!isOpen) return null;
 
   function suggestNextTerm(): string {
     const y = new Date().getFullYear();
@@ -207,6 +206,8 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
       (filterRole === 'all' || m.role === filterRole) &&
       (filterStatus === 'all' || m.status === filterStatus)
   );
+  const rosterPager = usePagination(filteredMembers, { pageSizes: [20, 50, 100], storageKey: 'roster', resetKey: `${selectedTermId}|${filterDept}|${filterRole}|${filterStatus}|${searchQuery}` });
+  if (!isOpen) return null;
   // Số lượng hiện trong từng lựa chọn: tính theo các bộ lọc còn lại để biết chọn vào sẽ ra bao nhiêu người
   const countBy = (key: 'department' | 'role' | 'status', value: string) =>
     members.filter(
@@ -597,12 +598,12 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-fg-2">
-                {filteredMembers.map((m, idx) => {
+                {rosterPager.pageItems.map((m, idx) => {
                   const isLeader = m.role === 'Chủ nhiệm' || m.role === 'Phó Chủ nhiệm';
                   return (
                     <tr key={m.id} className="hover:bg-surface-2 transition">
                       <td className="p-3 text-center font-mono text-muted">
-                        {idx + 1}
+                        {rosterPager.start + idx + 1}
                       </td>
                       <td className="p-3 font-semibold text-fg">
                         <div>{m.name}</div>
@@ -683,6 +684,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 )}
               </tbody>
             </table>
+            <Pagination className="border-t border-border px-4 py-3" unit="thành viên" {...rosterPager} onPageChange={rosterPager.setPage} onPageSizeChange={rosterPager.setPageSize} />
           </div>
         </div>
 

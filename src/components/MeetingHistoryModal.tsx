@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Pagination, usePagination } from './ui/Pagination';
 import {
   FileText,
   Download,
@@ -38,8 +39,6 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
   );
   const [searchQuery, setSearchQuery] = useState('');
 
-  if (!isOpen) return null;
-
   const selectedMeeting = meetings.find((m) => m.id === selectedMeetingId) || meetings[0];
   const meetingTasks = selectedMeeting
     ? tasks.filter((t) => t.sourceMeetingId === selectedMeeting.id)
@@ -49,6 +48,9 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
     m.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     m.date.includes(searchQuery)
   );
+  const meetingPager = usePagination(filteredMeetings, { pageSizes: [10, 20, 50], storageKey: 'meetings', resetKey: searchQuery });
+
+  if (!isOpen) return null;
 
   const handlePrint = () => {
     window.print();
@@ -112,7 +114,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              {filteredMeetings.map((m) => {
+              {meetingPager.pageItems.map((m) => {
                 const isSelected = m.id === selectedMeeting?.id;
                 const mTasks = tasks.filter((t) => t.sourceMeetingId === m.id);
                 const completedTasks = mTasks.filter((t) => t.status === 'completed');
@@ -160,6 +162,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                 );
               })}
             </div>
+            <Pagination compact unit="kỳ họp" {...meetingPager} onPageChange={meetingPager.setPage} onPageSizeChange={meetingPager.setPageSize} />
 
             <button
               onClick={() => {

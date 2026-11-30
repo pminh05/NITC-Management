@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Trophy, Users, RefreshCw } from 'lucide-react';
 import { api } from '../api/client';
+import { Pagination, usePagination } from './ui/Pagination';
 import { DeptIcon, DEPARTMENTS } from './ui/DeptIcon';
 import { Member } from '../types';
 
@@ -64,6 +65,9 @@ export const LeaderboardModal: React.FC<{
   useEffect(() => {
     if (isOpen) load();
   }, [isOpen]);
+
+  const memberRows = data ? data.members.filter((m) => deptFilter === 'all' || m.department === deptFilter) : [];
+  const memberPager = usePagination(memberRows, { pageSizes: [20, 50, 100], storageKey: 'leaderboard', resetKey: deptFilter });
 
   if (!isOpen) return null;
 
@@ -162,12 +166,12 @@ export const LeaderboardModal: React.FC<{
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {data.members.filter((m) => deptFilter === 'all' || m.department === deptFilter).map((m, i) => {
+                  {memberPager.pageItems.map((m, i) => {
                     const isMe = m.memberId === authMember.id;
                     return (
                       <tr key={m.memberId} className={`transition ${isMe ? 'bg-primary-light' : 'hover:bg-surface-2'}`}>
                         <td className="p-3 text-center font-bold text-fg-2">
-                          {i + 1}
+                          {memberPager.start + i + 1}
                         </td>
                         <td className="p-3 font-semibold text-fg">
                           {m.name}
@@ -209,6 +213,7 @@ export const LeaderboardModal: React.FC<{
                   )}
                 </tbody>
               </table>
+              <Pagination className="border-t border-border px-4 py-3" unit="thành viên" {...memberPager} onPageChange={memberPager.setPage} onPageSizeChange={memberPager.setPageSize} />
             </div>
           )}
 

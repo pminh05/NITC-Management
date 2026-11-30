@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Pagination, usePagination } from './ui/Pagination';
 import {
   Search,
   Plus,
@@ -176,6 +177,12 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       return a.deadline.localeCompare(b.deadline);
     });
   }, [baseTasks, selectedDept, selectedStatus, searchQuery, monthFilter]);
+
+  // Phân trang cho chế độ Lưới và Bảng; đổi bộ lọc thì quay về trang 1
+  const filterKey = `${selectedDept}|${selectedStatus}|${monthFilter}|${searchQuery}|${onlyMyTasks}`;
+  const gridPager = usePagination(filteredTasks, { pageSizes: [12, 24, 48], storageKey: 'task_grid', resetKey: filterKey });
+  const tablePager = usePagination(filteredTasks, { pageSizes: [20, 50, 100], storageKey: 'task_table', resetKey: filterKey });
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   // Các tháng có hạn chót (mới nhất trước), luôn có tháng hiện tại; kèm số việc mỗi tháng
   const monthOptions = useMemo(() => {
@@ -454,7 +461,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
         <>
           {filteredTasks.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {filteredTasks.map((task) => (
+              {gridPager.pageItems.map((task) => (
                 <TaskCard
                   key={task.id}
                   task={task}
@@ -472,7 +479,17 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                 />
               ))}
             </div>
-          ) : (
+          ) : null}
+          {filteredTasks.length > 0 && (
+            <Pagination
+              className="pt-2"
+              unit="việc"
+              {...gridPager}
+              onPageChange={(p) => { gridPager.setPage(p); scrollToTop(); }}
+              onPageSizeChange={gridPager.setPageSize}
+            />
+          )}
+          {filteredTasks.length > 0 ? null : (
             <EmptyTaskState
               onlyMyTasks={onlyMyTasks}
               searchQuery={searchQuery}
@@ -647,7 +664,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {filteredTasks.map((task, index) => {
+                    {tablePager.pageItems.map((task, index) => {
                       const daysInfo = getDaysRemaining(task.deadline);
                       const isPresident = currentRole === 'Chủ nhiệm';
                       const isVicePresident = currentRole === 'Phó Chủ nhiệm';
@@ -700,7 +717,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                           }`}
                         >
                           {/* 0. Số thứ tự (theo danh sách đang hiện) */}
-                          <td className="w-12 py-3 pl-4 pr-1 text-right text-[13px] tabular-nums text-muted">{index + 1}</td>
+                          <td className="w-12 py-3 pl-4 pr-1 text-right text-[13px] tabular-nums text-muted">{tablePager.start + index + 1}</td>
 
                           {/* 1. Tên việc */}
                           <td className="max-w-[280px] px-4 py-3">
@@ -794,6 +811,13 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                   </tbody>
                 </table>
               </div>
+              <Pagination
+                className="border-t border-border px-4 py-3"
+                unit="việc"
+                {...tablePager}
+                onPageChange={(p) => { tablePager.setPage(p); scrollToTop(); }}
+                onPageSizeChange={tablePager.setPageSize}
+              />
             </div>
           ) : (
             <EmptyTaskState

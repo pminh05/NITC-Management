@@ -15,6 +15,7 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { Pagination, usePagination } from './ui/Pagination';
 import { Doc, Member, Term } from '../types';
 
 const TYPE_META: Record<string, { icon: React.ReactNode; label: string }> = {
@@ -156,6 +157,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
 
   const pinnedDocs = visibleDocs.filter((d) => d.pinned);
   const normalDocs = visibleDocs.filter((d) => !d.pinned);
+  const docPager = usePagination(normalDocs, { pageSizes: [15, 30, 60], storageKey: 'docs', resetKey: `${termFilter}|${deptFilter}|${searchQuery}` });
   const activeTerm = terms.find((t) => t.isActive);
 
   if (!isOpen) return null;
@@ -394,13 +396,14 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
             </>
           )}
           <div className="border border-border rounded-xl overflow-hidden">
-            {normalDocs.map(renderRow)}
+            {docPager.pageItems.map(renderRow)}
             {normalDocs.length === 0 && pinnedDocs.length === 0 && (
               <div className="p-10 text-center text-muted">
                 Kho trống trong phạm vi này. Thêm link Drive/Docs của CLB để mọi người cùng truy cập
               </div>
             )}
           </div>
+          <Pagination className="pt-3" unit="tài liệu" {...docPager} onPageChange={docPager.setPage} onPageSizeChange={docPager.setPageSize} />
         </div>
 
         {/* Footer */}
