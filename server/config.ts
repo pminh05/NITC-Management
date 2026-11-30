@@ -52,6 +52,12 @@ export const config = {
    * để req.ip là IP thật của người dùng — bộ chặn dò mật khẩu đếm theo IP. Bỏ trống = không tin header X-Forwarded-For.
    */
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+
+  /** Tên miền giao diện được gọi API từ trình duyệt (giao diện ở Vercel, API ở Railway). Phân tách bằng dấu phẩy. */
+  corsOrigins: (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
   jwtSecret: resolveJwtSecret(),
   tokenTtl: '7d',
 

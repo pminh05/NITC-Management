@@ -14,6 +14,7 @@ import {
 } from './types';
 import {
   api,
+  API_BASE,
   apiUpload,
   getToken,
   setToken,
@@ -266,7 +267,7 @@ export function App() {
     let es: EventSource | null = null;
     if (token) {
       try {
-        es = new EventSource(`/api/notifications/stream?token=${encodeURIComponent(token)}`);
+        es = new EventSource(`${API_BASE}/notifications/stream?token=${encodeURIComponent(token)}`);
         es.onmessage = () => refreshNotifications(); // có sự kiện mới → tải lại danh sách
       } catch {
         // SSE lỗi → polling lo phần còn lại

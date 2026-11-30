@@ -2,6 +2,9 @@
 
 const TOKEN_KEY = 'nitc_token_v3';
 
+/** Gốc của API: cùng tên miền khi chạy chung server; tên miền backend riêng khi giao diện ở Vercel (VITE_API_URL). */
+export const API_BASE = `${(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')}/api`;
+
 /** Sự kiện toàn cục để App phản ứng khi phiên hết hiệu lực / bị buộc đổi mật khẩu giữa chừng. */
 export const SESSION_EXPIRED_EVENT = 'nitc:session-expired';
 export const PASSWORD_CHANGE_REQUIRED_EVENT = 'nitc:password-change-required';
@@ -64,7 +67,7 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
 
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${API_BASE}${path}`, {
       method: opts.method || 'GET',
       headers,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
@@ -102,7 +105,7 @@ export async function apiUpload<T>(
 
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { method: 'POST', headers, body: form });
+    res = await fetch(`${API_BASE}${path}`, { method: 'POST', headers, body: form });
   } catch {
     throw new ApiError('Không kết nối được máy chủ.', 0);
   }
