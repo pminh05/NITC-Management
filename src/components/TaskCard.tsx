@@ -202,7 +202,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
       {/* Nguồn · thao tác */}
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
-        <span className="min-w-0 truncate text-[11px] text-muted" title={task.sourceMeetingTitle}>
+        <span className="min-w-0 truncate text-xs text-muted" title={task.sourceMeetingTitle}>
           {task.sourceMeetingTitle || 'Biên bản NITC'}
         </span>
 

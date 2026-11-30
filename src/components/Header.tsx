@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Sparkles,
+  ScrollText,
   Plus,
   LayoutGrid,
   AlarmClock,
@@ -153,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="hidden h-10 shrink-0 items-center gap-2 rounded-[10px] border border-border-strong bg-surface px-3.5 text-[14px] font-medium text-fg-2 transition hover:bg-surface-2 sm:inline-flex cursor-pointer"
           title="Dán biên bản họp — AI tự trích xuất công việc"
         >
-          <Sparkles className="size-4" />
+          <ScrollText className="size-4" />
           <span className="hidden xl:inline">Nhập biên bản AI</span>
           <span className="xl:hidden">Biên bản AI</span>
         </button>
@@ -197,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({
           data-open={tools.open}
           className="menu-pop absolute right-0 top-12 z-50 w-64 rounded-xl border border-border bg-surface p-1.5 shadow-[0_16px_40px_-12px_rgba(16,24,40,0.22)]"
         >
-          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">Công cụ</p>
+          <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-muted">Công cụ</p>
           <button type="button" className={menuItem} onClick={runTool(onOpenMeetingHistory)}>
             <FileDown className="size-4" />
             Kho biên bản & xuất PDF

@@ -80,7 +80,7 @@ export const AssigneeLine: React.FC<{ names: string[] }> = ({ names }) => {
   if (names.length === 0) return <span className="text-[12px] text-muted">Chưa giao</span>;
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#E0EAFF] text-[10px] font-semibold text-[#3538CD]" aria-hidden="true">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#E0EAFF] text-xs font-semibold text-[#3538CD]" aria-hidden="true">
         {initialsOf(names[0])}
       </span>
       <span className="min-w-0 truncate text-[13px] text-fg-2" title={names[0]}>
@@ -88,7 +88,7 @@ export const AssigneeLine: React.FC<{ names: string[] }> = ({ names }) => {
       </span>
       {names.length > 1 && (
         <span
-          className="shrink-0 cursor-help rounded-full bg-surface-2 px-1.5 text-[11px] font-medium text-fg-2 ring-1 ring-border"
+          className="shrink-0 cursor-help rounded-full bg-surface-2 px-1.5 text-xs font-medium text-fg-2 ring-1 ring-border"
           title={`Còn lại ${names.length - 1} người phụ trách:\n• ${names.slice(1).join('\n• ')}`}
         >
           +{names.length - 1}

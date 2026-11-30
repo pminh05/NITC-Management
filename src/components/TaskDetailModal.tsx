@@ -68,10 +68,10 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
         <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className="px-2 py-0.5 rounded bg-surface-2 text-fg-2 text-[10px] font-semibold">
+              <span className="px-2 py-0.5 rounded bg-surface-2 text-fg-2 text-xs font-semibold">
                 Ban {task.department}
               </span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${meta.badge}`}>
+              <span className={`px-2 py-0.5 rounded text-xs font-bold ${meta.badge}`}>
                 {meta.label}
               </span>
             </div>
@@ -87,7 +87,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
           {/* Mô tả */}
           <div>
-            <div className="text-[10px] font-bold text-muted uppercase tracking-wider mb-1 flex items-center gap-1">
+            <div className="text-xs font-bold text-muted mb-1 flex items-center gap-1">
               <FileText className="w-3 h-3" /> Mô tả công việc
             </div>
             <p className="text-fg leading-relaxed">
@@ -97,24 +97,24 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
           {/* Người phụ trách — TẤT CẢ */}
           <div>
-            <div className="text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5 flex items-center gap-1">
+            <div className="text-xs font-bold text-muted mb-1.5 flex items-center gap-1">
               {assignees.length > 1 ? <Users className="w-3 h-3" /> : <User className="w-3 h-3" />}
               Người phụ trách ({assignees.length})
             </div>
             <div className="space-y-1.5">
               {assignees.map((m, i) => (
                 <div key={m.id} className="flex items-center gap-2 p-2 rounded-lg bg-surface-2 border border-border">
-                  <span className="w-6 h-6 rounded-full bg-[#F2F4F7] flex items-center justify-center text-[10px] font-bold text-fg shrink-0">
+                  <span className="w-6 h-6 rounded-full bg-[#F2F4F7] flex items-center justify-center text-xs font-bold text-fg shrink-0">
                     {m.name.charAt(0)}
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="text-fg font-semibold truncate">
                       {m.name}
                       {i === 0 && assignees.length > 1 && (
-                        <span className="ml-1.5 text-[9px] px-1 py-0.5 rounded bg-warning-bg text-warning font-bold">chính</span>
+                        <span className="ml-1.5 text-xs px-1 py-0.5 rounded bg-warning-bg text-warning font-bold">chính</span>
                       )}
                     </div>
-                    <div className="text-[10px] text-muted">
+                    <div className="text-xs text-muted">
                       {m.role} · Ban {m.department}
                     </div>
                   </div>
@@ -129,22 +129,22 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           {/* Hạn chót + loại xác minh */}
           <div className="grid grid-cols-2 gap-3">
             <div className="p-2.5 rounded-lg bg-surface-2 border border-border">
-              <div className="text-[10px] font-bold text-muted uppercase mb-1 flex items-center gap-1">
+              <div className="text-xs font-bold text-muted mb-1 flex items-center gap-1">
                 <Calendar className="w-3 h-3" /> Hạn chót
               </div>
               <div className="text-fg font-bold">{formatDateVN(task.deadline)}</div>
               {task.status !== 'completed' && (
-                <div className={`text-[10px] mt-0.5 font-semibold ${days.isOverdue ? 'text-danger' : days.isToday ? 'text-warning' : 'text-muted'}`}>
+                <div className={`text-xs mt-0.5 font-semibold ${days.isOverdue ? 'text-danger' : days.isToday ? 'text-warning' : 'text-muted'}`}>
                   {days.label}
                 </div>
               )}
             </div>
             <div className="p-2.5 rounded-lg bg-surface-2 border border-border">
-              <div className="text-[10px] font-bold text-muted uppercase mb-1 flex items-center gap-1">
+              <div className="text-xs font-bold text-muted mb-1 flex items-center gap-1">
                 <FileCheck className="w-3 h-3" /> Xác minh
               </div>
               <div className="text-fg font-bold">
-                {task.verificationType === 'link_required' ? 'Cần Link sản phẩm' : 'Báo cáo 2 câu'}
+                {task.verificationType === 'link_required' ? 'Cần link sản phẩm' : 'Báo cáo 2 câu'}
               </div>
             </div>
           </div>
@@ -152,7 +152,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           {/* Minh chứng */}
           {(task.evidenceLink || task.evidenceReport) && (
             <div>
-              <div className="text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">
+              <div className="text-xs font-bold text-muted mb-1.5">
                 Minh chứng đã nộp {task.evidenceSubmittedAt ? `(${formatDateTimeVN(task.evidenceSubmittedAt)})` : ''}
               </div>
               {task.evidenceLink && (
@@ -177,14 +177,14 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           {/* Yêu cầu cập nhật đang chờ / feedback */}
           {task.updateRequestedAt && !task.updateFeedback && (
             <div className="p-2.5 rounded-lg bg-primary-light border border-primary/30">
-              <div className="text-primary font-bold text-xs mb-1">⏳ Yêu cầu cập nhật đang chờ phản hồi</div>
+              <div className="text-primary font-bold text-xs mb-1">Yêu cầu cập nhật đang chờ phản hồi</div>
               {task.updateRequestNote && <div className="text-fg-2">Ghi chú: {task.updateRequestNote}</div>}
-              <div className="text-[10px] text-muted mt-1">Gửi {formatDateVN(task.updateRequestedAt)}</div>
+              <div className="text-xs text-muted mt-1">Gửi {formatDateVN(task.updateRequestedAt)}</div>
             </div>
           )}
           {task.updateFeedback && (
             <div className="p-2.5 rounded-lg bg-warning-bg border border-warning-bar/30">
-              <div className="text-warning font-bold text-xs mb-1">🔄 Phản hồi yêu cầu cập nhật</div>
+              <div className="text-warning font-bold text-xs mb-1">Phản hồi yêu cầu cập nhật</div>
               <div className="text-fg-2">{task.updateFeedback}</div>
             </div>
           )}
@@ -210,7 +210,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           )}
 
           {/* Nguồn + thời gian */}
-          <div className="text-[10px] text-muted space-y-0.5 border-t border-border pt-3">
+          <div className="text-xs text-muted space-y-0.5 border-t border-border pt-3">
             {task.sourceMeetingTitle && (
               <div className="flex items-center gap-1">
                 <Flag className="w-3 h-3" /> Nguồn: {task.sourceMeetingTitle}

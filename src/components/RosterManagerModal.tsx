@@ -16,6 +16,7 @@ import {
 import { Department, ImportSummary, Member, Role, Term } from '../types';
 import { Actor, canDeleteMember, canEditMember, canManageTerms } from '../../shared/permissions';
 import { confirmDialog } from './ui/Feedback';
+import { Pagination, usePagination } from './ui/Pagination';
 
 interface RosterManagerModalProps {
   isOpen: boolean;
@@ -81,8 +82,6 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
   const [phone, setPhone] = useState('');
   const [studentId, setStudentId] = useState('');
   const [className, setClassName] = useState('');
-
-  if (!isOpen) return null;
 
   function suggestNextTerm(): string {
     const y = new Date().getFullYear();
@@ -168,7 +167,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
       ? `Cập nhật danh bạ nhiệm kỳ hiện hành ${termName}: thành viên trùng email được cập nhật, người mới được tạo tài khoản.`
       : `${termName} cũ hơn nhiệm kỳ hiện hành ${activeName} → chỉ nhập LƯU TRỮ: nhiệm kỳ hiện hành giữ nguyên, người đã có trong hệ thống không bị sửa, người mới lưu ở trạng thái "Cựu thành viên" và không có tài khoản đăng nhập.`;
     const mismatch = fileTermName && fileTermName !== termName
-      ? `\n\n⚠ Tên file có nhiệm kỳ ${fileTermName} nhưng ô "Nhiệm kỳ mới" đang là ${termName}. Nếu nhầm, bấm Hủy và sửa ô nhiệm kỳ.`
+      ? `\n\nTên file có nhiệm kỳ ${fileTermName} nhưng ô "Nhiệm kỳ mới" đang là ${termName}. Nếu nhầm, bấm Hủy và sửa ô nhiệm kỳ.`
       : '';
     const ok = await confirmDialog({
       title: `Import "${file.name}" vào nhiệm kỳ ${termName}?`,
@@ -207,6 +206,8 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
       (filterRole === 'all' || m.role === filterRole) &&
       (filterStatus === 'all' || m.status === filterStatus)
   );
+  const rosterPager = usePagination(filteredMembers, { pageSizes: [20, 50, 100], storageKey: 'roster', resetKey: `${selectedTermId}|${filterDept}|${filterRole}|${filterStatus}|${searchQuery}` });
+  if (!isOpen) return null;
   // Số lượng hiện trong từng lựa chọn: tính theo các bộ lọc còn lại để biết chọn vào sẽ ra bao nhiêu người
   const countBy = (key: 'department' | 'role' | 'status', value: string) =>
     members.filter(
@@ -273,14 +274,14 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 title="Xem roster theo nhiệm kỳ"
               >
                 <option value="active">
-                  ⭐ Nhiệm kỳ hiện hành{activeTerm ? `: ${activeTerm.name}` : ''}
+                  Nhiệm kỳ hiện hành{activeTerm ? `: ${activeTerm.name}` : ''}
                 </option>
                 <option value="all">Tất cả nhiệm kỳ</option>
                 {terms
                   .filter((t) => !t.isActive)
                   .map((t) => (
                     <option key={t.id} value={t.id}>
-                      📦 {t.name} ({t.memberCount} TV)
+                      {t.name} ({t.memberCount} TV)
                     </option>
                   ))}
               </select>
@@ -325,7 +326,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 value={importTermName}
                 onChange={(e) => setImportTermName(e.target.value)}
                 placeholder="2026-2027"
-                className={`w-24 px-2 py-1 bg-surface border rounded text-fg placeholder:text-muted focus:outline-none font-mono text-[11px] ${
+                className={`w-24 px-2 py-1 bg-surface border rounded text-fg placeholder:text-muted focus:outline-none font-mono text-xs ${
                   termNameValid || !importTermName ? 'border-border focus:border-sky-500' : 'border-danger-bar/30'
                 }`}
                 title="Định dạng YYYY-YYYY, VD: 2026-2027"
@@ -387,11 +388,11 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
         {importResult && (
           <div className="mx-4 mt-3 p-3 bg-success-bg border border-success-bar/30 rounded-lg text-success space-y-1">
             <div className="font-bold text-success">
-              ✅ Import nhiệm kỳ {importResult.term}
+              Import nhiệm kỳ {importResult.term}
               {importResult.mode === 'archive' ? ' (lưu trữ)' : ''} thành công: +{importResult.created} thành viên mới,
               cập nhật {importResult.updated}, bỏ qua {importResult.skipped}
             </div>
-            <div className="text-[11px] text-emerald-300/80">
+            <div className="text-xs text-emerald-300/80">
               {Object.entries(importResult.departments)
                 .map(([dept, n]) => `${dept}: ${n}`)
                 .join(' · ')}
@@ -400,8 +401,8 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 : ' — thành viên mới có tài khoản đăng nhập (mật khẩu mặc định nitc123)'}
             </div>
             {importResult.skippedRows.length > 0 && (
-              <div className="text-[11px] text-warning">
-                ⚠ {importResult.skippedRows.slice(0, 3).join(' | ')}
+              <div className="text-xs text-warning">
+                {importResult.skippedRows.slice(0, 3).join(' | ')}
                 {importResult.skippedRows.length > 3 ? ` … (+${importResult.skippedRows.length - 3})` : ''}
               </div>
             )}
@@ -597,16 +598,16 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-fg-2">
-                {filteredMembers.map((m, idx) => {
+                {rosterPager.pageItems.map((m, idx) => {
                   const isLeader = m.role === 'Chủ nhiệm' || m.role === 'Phó Chủ nhiệm';
                   return (
                     <tr key={m.id} className="hover:bg-surface-2 transition">
                       <td className="p-3 text-center font-mono text-muted">
-                        {idx + 1}
+                        {rosterPager.start + idx + 1}
                       </td>
                       <td className="p-3 font-semibold text-fg">
                         <div>{m.name}</div>
-                        <div className="text-[10px] font-mono text-muted" title="Mã định danh trong hệ thống">
+                        <div className="text-xs font-mono text-muted" title="Mã định danh trong hệ thống">
                           #{m.id.slice(-6)}
                         </div>
                       </td>
@@ -615,13 +616,13 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                       </td>
                       <td className="p-3 whitespace-nowrap">
                         {m.className ? (
-                          <span className="px-1.5 py-0.5 rounded bg-surface-2 text-fg-2 text-[10px] font-medium">
+                          <span className="px-1.5 py-0.5 rounded bg-surface-2 text-fg-2 text-xs font-medium">
                             {m.className}
                           </span>
                         ) : '—'}
                       </td>
                       <td className="p-3 whitespace-nowrap">
-                        <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-bold ${
+                        <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-bold ${
                           isLeader
                             ? 'bg-warning-bg text-warning border border-warning-bar/30'
                             : m.role === 'Trưởng ban'
@@ -634,11 +635,11 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                         </span>
                       </td>
                       <td className="p-3 text-fg-2 font-medium whitespace-nowrap">
-                        {m.department === 'Ban Chủ nhiệm' ? '👑 Chủ nhiệm' : m.department}
+                        {m.department}
                       </td>
                       <td className="p-3 font-mono text-muted whitespace-nowrap">
                         <div className="truncate max-w-[180px]" title={m.email}>{m.email}</div>
-                        {m.phone && <div className="text-[10px] text-muted">{m.phone}</div>}
+                        {m.phone && <div className="text-xs text-muted">{m.phone}</div>}
                       </td>
                       <td className="p-3 text-right space-x-1 whitespace-nowrap">
                         {canEditMember(viewer, m) && (
@@ -683,6 +684,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 )}
               </tbody>
             </table>
+            <Pagination className="border-t border-border px-4 py-3" unit="thành viên" {...rosterPager} onPageChange={rosterPager.setPage} onPageSizeChange={rosterPager.setPageSize} />
           </div>
         </div>
 

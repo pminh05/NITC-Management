@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, RefreshCw, TrendingUp } from 'lucide-react';
 import { api } from '../api/client';
+import { DeptIcon, DEPARTMENTS } from './ui/DeptIcon';
 import { Meeting, Member, Task } from '../types';
 import { todayVN, addDays } from '../../shared/time';
 
@@ -34,14 +35,6 @@ interface KpiResponse {
     memberCount: number;
   }>;
 }
-
-const DEPT_EMOJI: Record<string, string> = {
-  'Học thuật': '💻',
-  'Truyền thông': '📢',
-  'Sự kiện': '📅',
-  'Đối ngoại': '🤝',
-  'Ban Chủ nhiệm': '👑',
-};
 
 const STATUS_COLORS = {
   in_progress: { label: 'Đang làm', color: '#2E90FA' },
@@ -91,7 +84,7 @@ const DonutChart: React.FC<{ slices: Array<{ label: string; value: number; color
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
             <span className="text-fg-2">{s.label}</span>
             <span className="font-bold text-fg ml-auto">{s.value}</span>
-            <span className="text-muted text-[10px] w-9 text-right">{total > 0 ? Math.round((s.value / total) * 100) : 0}%</span>
+            <span className="text-muted text-xs w-9 text-right">{total > 0 ? Math.round((s.value / total) * 100) : 0}%</span>
           </div>
         ))}
       </div>
@@ -187,8 +180,8 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
             {statCards.map((c) => (
               <div key={c.label} className="bg-surface-2 border border-border rounded-xl p-3.5">
                 <div className="text-muted">{c.label}</div>
-                <div className={`text-2xl font-bold mt-0.5 ${c.color}`}>{c.value}</div>
-                <div className="text-[10px] text-muted mt-1">{c.sub}</div>
+                <div className={`text-2xl font-bold mt-0.5 tabular-nums ${c.color}`}>{c.value}</div>
+                <div className="text-xs text-muted mt-1">{c.sub}</div>
               </div>
             ))}
           </div>
@@ -196,14 +189,14 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
           {/* Donut + deadline 7 ngày */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="bg-surface-2 border border-border rounded-xl p-4">
-              <div className="text-[11px] font-bold text-muted uppercase tracking-wider mb-3">
+              <div className="text-xs font-bold text-muted mb-3">
                 Phân bố trạng thái công việc
               </div>
               <DonutChart slices={slices} />
             </div>
 
             <div className="bg-surface-2 border border-border rounded-xl p-4">
-              <div className="text-[11px] font-bold text-muted uppercase tracking-wider mb-3">
+              <div className="text-xs font-bold text-muted mb-3">
                 Deadline 7 ngày tới ({upcoming.length} việc)
               </div>
               <div className="space-y-1.5 max-h-52 overflow-y-auto">
@@ -216,14 +209,14 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
                   const rel = days === 0 ? 'Hôm nay' : days === 1 ? 'Ngày mai' : `Còn ${days} ngày`;
                   return (
                     <div key={t.id} className="flex items-center gap-2 p-2 rounded-lg bg-surface-2 border border-border">
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-bold shrink-0 ${
                         days === 0 ? 'bg-warning-bg text-warning' : 'bg-primary-light text-primary'
                       }`}>
                         {dateLabel}
                       </span>
                       <span className="text-fg truncate flex-1" title={`${t.title} — ${rel} (${t.deadline})`}>{t.title}</span>
-                      <span className="text-[10px] text-muted shrink-0" title={`Hạn chót: ${t.deadline}`}>{rel}</span>
-                      <span className="text-[10px] text-muted shrink-0">{t.assigneeName}</span>
+                      <span className="text-xs text-muted shrink-0" title={`Hạn chót: ${t.deadline}`}>{rel}</span>
+                      <span className="text-xs text-muted shrink-0">{t.assigneeName}</span>
                     </div>
                   );
                 })}
@@ -234,7 +227,7 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
           {/* Bar theo ban + Top 5 */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="bg-surface-2 border border-border rounded-xl p-4">
-              <div className="text-[11px] font-bold text-muted uppercase tracking-wider mb-3">
+              <div className="text-xs font-bold text-muted mb-3">
                 Tiến độ theo ban
               </div>
               <div className="space-y-3">
@@ -242,10 +235,10 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
                   <div key={d.department}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-fg font-semibold">
-                        {DEPT_EMOJI[d.department] || '🏢'} Ban {d.department}
-                        <span className="text-[10px] text-muted font-normal ml-1.5">{d.memberCount} TV</span>
+                        <DeptIcon dept={d.department} className="mr-1.5 inline size-3.5 align-[-2px] text-muted" />{d.department.startsWith('Ban ') ? d.department : `Ban ${d.department}`}
+                        <span className="text-xs text-muted font-normal ml-1.5">{d.memberCount} TV</span>
                       </span>
-                      <span className="text-[10px] text-muted">
+                      <span className="text-xs text-muted">
                         {d.completed}/{d.total} · <span className="text-fg-2 font-bold">{d.points > 0 ? `+${d.points}` : d.points}đ</span>
                         {d.overdue > 0 && <span className="text-danger font-bold ml-1">{d.overdue} trễ</span>}
                       </span>
@@ -265,19 +258,19 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
             </div>
 
             <div className="bg-surface-2 border border-border rounded-xl p-4">
-              <div className="text-[11px] font-bold text-muted uppercase tracking-wider mb-3">
+              <div className="text-xs font-bold text-muted mb-3">
                 Top 5 thành viên theo điểm đóng góp
               </div>
               <div className="space-y-1.5">
                 {top5.map((m, i) => (
                   <div key={m.memberId} className="flex items-center gap-2 p-2 rounded-lg bg-surface-2 border border-border">
                     <span className="w-6 text-center font-bold text-muted">
-                      {['🥇', '🥈', '🥉'][i] || i + 1}
+                      {i + 1}
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="text-fg font-semibold truncate">{m.name}</div>
-                      <div className="text-[10px] text-muted">
-                        {DEPT_EMOJI[m.department] || ''} {m.department} · {m.completed}/{m.total} việc
+                      <div className="text-xs text-muted">
+                        {m.department} · {m.completed}/{m.total} việc
                       </div>
                     </div>
                     <span className={`font-bold ${m.points > 0 ? 'text-success' : m.points < 0 ? 'text-danger' : 'text-muted'}`}>

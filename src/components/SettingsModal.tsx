@@ -47,7 +47,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
           onChange={(e) => setS((prev) => (prev ? { ...prev, [key]: Number(e.target.value) } : prev))}
           className="w-20 px-2.5 py-1.5 bg-surface border border-border rounded-lg text-fg text-sm focus:outline-none focus:border-primary"
         />
-        <span className="text-[11px] text-muted">{hint}</span>
+        <span className="text-xs text-muted">{hint}</span>
       </div>
     </div>
   );
@@ -95,7 +95,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
           {s && (
             <>
               <div className="space-y-3">
-                <div className="text-[11px] font-bold text-muted uppercase tracking-wider">Thông tin CLB</div>
+                <div className="text-xs font-bold text-muted">Thông tin CLB</div>
                 <div>
                   <label className="block text-fg-2 font-semibold mb-1">Tên CLB (hiện ở chân trang, email):</label>
                   <input
@@ -117,7 +117,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
               </div>
 
               <div className="space-y-3 pt-2 border-t border-border">
-                <div className="text-[11px] font-bold text-muted uppercase tracking-wider">
+                <div className="text-xs font-bold text-muted">
                   Thang điểm KPI (áp dụng ngay cho Bảng xếp hạng)
                 </div>
                 {numField('Hoàn thành đúng hạn', 'kpiOnTime', 'điểm/việc')}
@@ -127,7 +127,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
               </div>
 
               <div className="space-y-3 pt-2 border-t border-border">
-                <div className="text-[11px] font-bold text-muted uppercase tracking-wider">Báo cáo tuần tự động</div>
+                <div className="text-xs font-bold text-muted">Báo cáo tuần tự động</div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-fg-2 font-semibold mb-1">Gửi vào thứ:</label>
@@ -153,7 +153,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
                     />
                   </div>
                 </div>
-                <p className="text-[10px] text-muted">
+                <p className="text-xs text-muted">
                   Lịch áp dụng ngay sau khi lưu (không cần khởi động lại). Nội dung báo cáo gửi cho Ban Điều hành + email nhóm.
                 </p>
               </div>
@@ -167,7 +167,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
 
         {/* Footer */}
         <div className="px-6 py-3 border-t border-border bg-surface flex items-center justify-between">
-          <span className="text-[11px] text-success flex items-center gap-1">
+          <span className="text-xs text-success flex items-center gap-1">
             {savedAt && (
               <>
                 <Check className="w-3.5 h-3.5" /> Đã lưu lúc {savedAt}

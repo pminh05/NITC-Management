@@ -29,7 +29,7 @@ const STATUS_STYLE: Record<string, { dot: string; label: string }> = {
 
 const DEPARTMENT_STYLE: Record<string, string> = {
   'Học thuật': 'bg-info-bg text-info border-info-bar/30',
-  'Truyền thông': 'bg-pink-500/15 text-pink-300 border-pink-500/30',
+  'Truyền thông': 'bg-violet-50 text-violet-700 border-violet-200',
   'Sự kiện': 'bg-success-bg text-success border-success-bar/30',
   'Đối ngoại': 'bg-primary-light text-primary border-primary/30',
   'Ban Chủ nhiệm': 'bg-warning-bg text-warning border-warning-bar/30',
@@ -38,7 +38,7 @@ const DEPARTMENT_STYLE: Record<string, string> = {
 const STATUS_BADGE: Record<string, { label: string; style: string }> = {
   in_progress: { label: 'Đang làm', style: 'bg-info-bg text-primary border-info-bar/30' },
   pending_approval: { label: 'Chờ duyệt', style: 'bg-warning-bg text-warning border-warning-bar/30' },
-  overdue: { label: 'Quá hạn 🚨', style: 'bg-danger-bg text-danger border-danger-bar/30 font-bold' },
+  overdue: { label: 'Quá hạn', style: 'bg-danger-bg text-danger border-danger-bar/30 font-bold' },
   completed: { label: 'Đã xong', style: 'bg-success-bg text-success border-success-bar/30' },
   draft: { label: 'Bản nháp', style: 'bg-[#F2F4F7] text-fg-2 border-border-strong' },
 };
@@ -136,7 +136,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-fg tracking-tight">Lịch tổng — Deadline & Họp</h2>
-              <p className="text-muted text-[10px] sm:text-[11px]">Toàn bộ hạn chót và kỳ họp trong phạm vi của bạn</p>
+              <p className="text-muted text-xs">Toàn bộ hạn chót và kỳ họp trong phạm vi của bạn</p>
             </div>
           </div>
           <button
@@ -212,7 +212,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
           </div>
 
           {/* Chú thích màu sắc */}
-          <div className="hidden sm:flex items-center gap-3 text-[11px] text-muted">
+          <div className="hidden sm:flex items-center gap-3 text-xs text-muted">
             {Object.entries(STATUS_STYLE).map(([k, v]) => (
               <span key={k} className="flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full ${v.dot}`} /> {v.label}
@@ -232,7 +232,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
             {/* Tiêu đề thứ trong tuần */}
             <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1.5 shrink-0">
               {DAY_HEADERS.map((d) => (
-                <div key={d} className="text-center text-[10px] sm:text-[11px] font-bold text-muted py-0.5 sm:py-1 uppercase tracking-wider">
+                <div key={d} className="text-center text-xs font-bold text-muted py-0.5 sm:py-1">
                   {d}
                 </div>
               ))}
@@ -271,12 +271,12 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                   >
                     {/* Hàng ngày & số lượng việc */}
                     <div className="flex items-center justify-between shrink-0 mb-0.5 sm:mb-1">
-                      <span className={`text-[11px] sm:text-xs font-bold ${isToday ? 'text-warning' : isSelected ? 'text-fg' : 'text-fg-2'}`}>
+                      <span className={`text-xs sm:text-xs font-bold ${isToday ? 'text-warning' : isSelected ? 'text-fg' : 'text-fg-2'}`}>
                         {dayNum}
                       </span>
                       {openTasks.length > 0 && (
                         <span
-                          className={`text-[8px] sm:text-[9px] px-1 py-0.2 rounded font-bold ${
+                          className={`text-[8px] sm:text-xs px-1 py-0.2 rounded font-bold ${
                             cellTasks.some((t) => t.deadline < todayStr && t.status !== 'completed')
                               ? 'bg-danger-bg text-danger border border-danger-bar/30'
                               : 'bg-primary-light text-primary border border-primary/30'
@@ -292,8 +292,8 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                       {/* Desktop View (sm:block) */}
                       <div className="hidden sm:block space-y-0.5">
                         {cellMeetings.length > 0 && (
-                          <div className="text-[9px] text-primary bg-primary-light px-1 py-0.5 rounded border border-primary/30 truncate font-semibold">
-                            🤝 {cellMeetings.length} họp
+                          <div className="text-xs text-primary bg-primary-light px-1 py-0.5 rounded border border-primary/30 truncate font-semibold">
+                            {cellMeetings.length} họp
                           </div>
                         )}
                         {cellTasks.slice(0, 2).map((t) => (
@@ -309,7 +309,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                           >
                             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_STYLE[t.status]?.dot || 'bg-slate-500'}`} />
                             <span
-                              className={`text-[9px] truncate ${
+                              className={`text-xs truncate ${
                                 t.status === 'completed'
                                   ? 'text-muted line-through'
                                   : 'text-fg group-hover:text-fg font-medium'
@@ -320,7 +320,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                           </button>
                         ))}
                         {cellTasks.length > 2 && (
-                          <div className="text-[9px] text-muted font-medium px-0.5">
+                          <div className="text-xs text-muted font-medium px-0.5">
                             +{cellTasks.length - 2} việc khác
                           </div>
                         )}
@@ -355,7 +355,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                     })
                   : 'Chọn một ngày trên lịch'}
               </div>
-              <div className="text-[11px] text-muted mt-0.5">
+              <div className="text-xs text-muted mt-0.5">
                 {selectedDay
                   ? `${dayTasks.length} công việc · ${dayMeetings.length} cuộc họp`
                   : 'Bấm vào một ô ngày để xem tất cả nhiệm vụ và kỳ họp'}
@@ -366,7 +366,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
             <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
               {selectedDay && dayMeetings.length === 0 && dayTasks.length === 0 && (
                 <div className="text-muted text-xs py-8 text-center flex flex-col items-center justify-center gap-2">
-                  <span>📅</span>
+                  <CalendarDays className="size-5 text-muted" strokeWidth={1.5} aria-hidden="true" />
                   <span>Không có deadline hay kỳ họp nào trong ngày này.</span>
                 </div>
               )}
@@ -375,10 +375,10 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
               {dayMeetings.map((m) => (
                 <div key={m.id} className="p-3 rounded-xl bg-primary-light border border-primary/30 space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
-                    <span>🤝</span>
+                    <CalendarDays className="size-3.5" aria-hidden="true" />
                     <span>{m.title}</span>
                   </div>
-                  <div className="text-[11px] text-muted flex items-center justify-between pt-1">
+                  <div className="text-xs text-muted flex items-center justify-between pt-1">
                     <span>Chủ trì: {m.chairperson}</span>
                     {m.time && <span className="font-mono text-primary">{m.time}</span>}
                   </div>
@@ -395,7 +395,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                   <div
                     key={t.id}
                     onClick={() => onOpenDetail?.(t)}
-                    className={`p-3 rounded-xl border transition-all duration-150 cursor-pointer shadow-sm hover:shadow-md hover:border-primary group ${
+                    className={`p-3 rounded-xl border transition duration-150 cursor-pointer shadow-sm hover:shadow-md hover:border-primary group ${
                       t.status === 'completed'
                         ? 'bg-surface-2 border-border opacity-80'
                         : isOverdue
@@ -407,10 +407,10 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                   >
                     {/* Dải badge: Ban & Trạng thái */}
                     <div className="flex items-center justify-between gap-1.5 mb-2">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${deptStyle}`}>
+                      <span className={`px-2 py-0.5 rounded text-xs font-semibold border ${deptStyle}`}>
                         {t.department}
                       </span>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${stInfo.style}`}>
+                      <span className={`px-2 py-0.5 rounded text-xs font-bold border ${stInfo.style}`}>
                         {stInfo.label}
                       </span>
                     </div>
@@ -425,7 +425,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                     </div>
 
                     {/* Người phụ trách & Liên kết xem chi tiết */}
-                    <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-border text-[11px] text-muted">
+                    <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-border text-xs text-muted">
                       <div className="flex items-center gap-1.5 truncate">
                         <User className="w-3.5 h-3.5 text-muted shrink-0" />
                         <span className="truncate">
@@ -433,7 +433,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                           {(t.assigneeIds?.length || 0) > 1 ? ` +${t.assigneeIds.length - 1}` : ''}
                         </span>
                       </div>
-                      <span className="text-[11px] text-info font-semibold group-hover:underline shrink-0">
+                      <span className="text-xs text-info font-semibold group-hover:underline shrink-0">
                         Chi tiết &rarr;
                       </span>
                     </div>
@@ -446,7 +446,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
 
         {/* 4. Footer */}
         <div className="px-6 py-3 border-t border-border bg-surface flex items-center justify-between text-muted shrink-0">
-          <span className="text-xs">💡 Bấm vào ô ngày để xem danh sách hoặc bấm trực tiếp vào thẻ công việc để mở chi tiết.</span>
+          <span className="text-xs">Bấm vào ô ngày để xem danh sách hoặc bấm trực tiếp vào thẻ công việc để mở chi tiết.</span>
           <button
             onClick={onClose}
             className={`${asPage ? 'hidden' : ''} px-4 py-1.5 rounded-lg bg-surface-2 hover:bg-[#F2F4F7] text-fg font-semibold cursor-pointer transition`}

@@ -70,7 +70,7 @@ export const QuickAddTaskModal: React.FC<QuickAddTaskModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-fg">Thêm Công Việc Nhanh</h3>
-              <p className="text-[11px] text-muted">Giao nhiệm vụ phát sinh trực tiếp vào bảng việc</p>
+              <p className="text-xs text-muted">Giao nhiệm vụ phát sinh trực tiếp vào bảng việc</p>
             </div>
           </div>
           <button
@@ -159,8 +159,8 @@ export const QuickAddTaskModal: React.FC<QuickAddTaskModalProps> = ({
                 onChange={(e) => setVerificationType(e.target.value as any)}
                 className="w-full px-3 py-2 bg-surface-2 border border-border-strong rounded-xl text-fg font-medium focus:bg-surface focus:outline-none focus:border-primary cursor-pointer"
               >
-                <option value="link_required">Cần nộp Link URL 🔗</option>
-                <option value="report_required">Cần nộp Báo cáo 📝</option>
+                <option value="link_required">Cần nộp link</option>
+                <option value="report_required">Cần nộp Báo cáo</option>
               </select>
             </div>
           </div>

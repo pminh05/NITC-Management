@@ -53,7 +53,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 
   const inputClass =
     'mt-1 w-full px-3.5 py-2.5 bg-surface border border-border rounded-lg text-sm text-fg placeholder:text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary';
-  const labelClass = 'text-xs font-semibold text-muted uppercase tracking-wide';
+  const labelClass = 'text-xs font-semibold text-muted';
 
   return (
     <div
@@ -149,7 +149,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
           </button>
         )}
 
-        <p className="text-[11px] text-muted text-center leading-relaxed">
+        <p className="text-xs text-muted text-center leading-relaxed">
           Sau khi đổi, các phiên đăng nhập cũ trên thiết bị khác sẽ tự hết hiệu lực. Quên mật khẩu: nhờ Chủ nhiệm
           đặt lại trong Danh sách thành viên.
         </p>
