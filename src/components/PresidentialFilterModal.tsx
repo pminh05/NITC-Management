@@ -39,6 +39,22 @@ interface PresidentialFilterModalProps {
   ) => void;
 }
 
+// Màu theo ban: vạch trái của thẻ việc và ô số thứ tự (khớp màu nhãn ban ở Lịch, Bảng việc)
+const DEPT_ACCENT: Record<string, string> = {
+  'Học thuật': 'border-l-sky-500',
+  'Truyền thông': 'border-l-violet-500',
+  'Sự kiện': 'border-l-emerald-500',
+  'Đối ngoại': 'border-l-blue-600',
+  'Ban Chủ nhiệm': 'border-l-amber-500',
+};
+const DEPT_BADGE: Record<string, string> = {
+  'Học thuật': 'bg-sky-100 text-sky-800',
+  'Truyền thông': 'bg-violet-100 text-violet-800',
+  'Sự kiện': 'bg-emerald-100 text-emerald-800',
+  'Đối ngoại': 'bg-blue-100 text-blue-800',
+  'Ban Chủ nhiệm': 'bg-amber-100 text-amber-800',
+};
+
 export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = ({
   isOpen,
   onClose,
@@ -306,7 +322,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 className="text-base sm:text-lg font-bold text-fg tracking-tight">
-                  Đối Soát & Chuẩn Hóa Nhiệm Vụ (Split-Screen Review)
+                  Đối soát và chuẩn hóa nhiệm vụ
                 </h2>
                 <div className="flex items-center gap-1.5">
                   <span className="bg-info-bg text-info text-xs px-2.5 py-0.5 rounded-full font-bold border border-info-bar/30">
@@ -353,7 +369,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
         </div>
 
         {/* 2. Meeting Details Strip */}
-        <div className="bg-surface-2 px-5 py-2.5 border-b border-border text-xs flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="bg-primary-light/70 px-5 py-2.5 border-b border-primary/15 text-xs flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-4 flex-wrap text-fg-2">
             <div>
               <span className="text-muted font-medium">Cuộc họp:</span>{' '}
@@ -434,12 +450,12 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
         </div>
 
         {/* 4. Main Body: Split-Screen Content */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-surface-2">
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-[#EEF2F7]">
           
           {/* CỘT TRÁI: Bản gốc Biên bản họp (Đối soát) */}
           {(isSplitScreen || mobileTab === 'bbh') && (
             <div
-              className={`border-r border-border flex flex-col bg-surface-2 overflow-hidden ${
+              className={`border-r border-border-strong/60 flex flex-col bg-[#EEF2F7] overflow-hidden ${
                 isSplitScreen ? 'lg:col-span-5' : 'hidden'
               } ${mobileTab === 'bbh' ? 'col-span-1 flex' : 'hidden lg:flex'}`}
             >
@@ -494,7 +510,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
 
               {/* Left Column Search Input */}
               {leftTab === 'raw' && (
-                <div className="px-3.5 py-2 border-b border-border bg-surface-2 flex items-center gap-2 shrink-0">
+                <div className="px-3.5 py-2 border-b border-border bg-surface flex items-center gap-2 shrink-0">
                   <Search className="w-3.5 h-3.5 text-muted shrink-0" />
                   <input
                     type="text"
@@ -518,7 +534,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
               {/* Left Column Content Area */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {leftTab === 'raw' ? (
-                  <div className="bg-surface border border-border rounded-xl p-4 shadow-inner font-mono text-xs text-fg whitespace-pre-wrap leading-relaxed select-text">
+                  <div className="bg-surface border border-border rounded-xl p-5 shadow-sm font-mono text-xs text-fg whitespace-pre-wrap leading-relaxed select-text">
                     {safeRawContent ? (
                       searchTerm.trim() ? (
                         (() => {
@@ -625,7 +641,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
 
           {/* CỘT PHẢI: Danh sách việc trích xuất & Chuẩn hóa */}
           <div
-            className={`flex flex-col bg-surface-2 overflow-hidden ${
+            className={`flex flex-col bg-[#EEF2F7] overflow-hidden ${
               isSplitScreen ? 'lg:col-span-7' : 'lg:col-span-12'
             } ${mobileTab === 'tasks' ? 'col-span-1 flex' : 'hidden lg:flex'}`}
           >
@@ -702,13 +718,13 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                           ? 'border-2 border-warning-bar/30 bg-warning-bg'
                           : isAbsent
                           ? 'border-2 border-danger-bar/30 bg-danger-bg'
-                          : 'bg-surface border border-border hover:border-border'
+                          : `bg-surface border border-border border-l-4 ${DEPT_ACCENT[task.suggestedDepartment] || 'border-l-border-strong'} hover:shadow-md`
                       }`}
                     >
                       {/* Task Card Header */}
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="w-6 h-6 rounded-lg bg-surface-2 text-fg flex items-center justify-center font-bold text-xs border border-border shadow-2xs">
+                          <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs ${DEPT_BADGE[task.suggestedDepartment] || 'bg-surface-2 text-fg border border-border'}`}>
                             {originalIndex + 1}
                           </span>
 
@@ -722,14 +738,14 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                             }
                             className={`px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer shadow-2xs ${
                               task.suggestedDepartment === 'Học thuật'
-                                ? 'bg-info-bg border-info-bar/30 text-info'
+                                ? 'bg-sky-50 border-sky-200 text-sky-800'
                                 : task.suggestedDepartment === 'Truyền thông'
                                 ? 'bg-violet-50 border-violet-200 text-violet-700'
                                 : task.suggestedDepartment === 'Sự kiện'
-                                ? 'bg-success-bg border-success-bar/30 text-success'
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                                 : task.suggestedDepartment === 'Đối ngoại'
-                                ? 'bg-primary-light border-primary/30 text-primary'
-                                : 'bg-warning-bg border-warning-bar/30 text-warning'
+                                ? 'bg-blue-50 border-blue-200 text-blue-800'
+                                : 'bg-amber-50 border-amber-200 text-amber-800'
                             }`}
                           >
                             {allowedDepartments.map((dept) => (
@@ -767,7 +783,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               }
                               className={`px-2.5 py-1 rounded-md flex items-center gap-1 font-bold transition cursor-pointer ${
                                 task.verificationType === 'report_required'
-                                  ? 'bg-purple-600 text-white shadow-2xs'
+                                  ? 'bg-primary text-white shadow-2xs'
                                   : 'text-muted hover:text-fg'
                               }`}
                             >
@@ -804,7 +820,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                             handleUpdateTask(task.tempId, { description: e.target.value })
                           }
                           rows={2}
-                          className="w-full px-3.5 py-2 bg-surface-2 border border-border rounded-xl text-xs text-fg-2 placeholder:text-muted focus:bg-surface-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none shadow-inner leading-relaxed"
+                          className="w-full px-3.5 py-2 bg-[#F5F7FA] border border-border rounded-xl text-xs text-fg-2 placeholder:text-muted focus:bg-surface-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none shadow-inner leading-relaxed"
                           placeholder="Mô tả chi tiết công việc hoặc ghi chú yêu cầu (AI tự động điền nếu biên bản có ghi rõ)..."
                         />
                       </div>
