@@ -75,7 +75,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
   const load = async () => {
     setLoading(true);
     try {
-      const query = termFilter === 'all' ? '?all=1' : termFilter === 'active' ? '' : `?termId=${termFilter}`;
+      const query = termFilter === 'all' ? '?all=1' : termFilter === 'active' ? '' : `?termId=${encodeURIComponent(termFilter)}`;
       const d = await api<DocRow[]>(`/docs${query}`);
       setDocs(d);
     } finally {
@@ -111,12 +111,13 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fName.trim() || !fUrl.trim()) return;
-    const body = { name: fName.trim(), url: fUrl.trim(), docType: fType, department: fDept, label: fLabel.trim() || undefined };
+    const body = { name: fName.trim(), url: fUrl.trim(), docType: fType, department: fDept, label: fLabel.trim() || null };
     try {
       if (editingId) {
         await api(`/docs/${editingId}`, { method: 'PUT', body });
       } else {
-        await api('/docs', { method: 'POST', body });
+        const termId = termFilter === 'all' || termFilter === 'active' ? activeTerm?.id : termFilter;
+        await api('/docs', { method: 'POST', body: { ...body, termId } });
       }
       resetForm();
       load();
@@ -317,6 +318,9 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
               <span>{editingId ? 'Sửa tài liệu' : 'Thêm tài liệu mới'}</span>
               <button type="button" onClick={resetForm} className="text-muted hover:text-fg">Hủy</button>
             </div>
+            {isAdding && activeTerm && (termFilter === 'all' || termFilter === 'active') && (
+              <p className="text-xs text-muted">Nhiệm kỳ lưu tài liệu · {activeTerm.name}</p>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="md:col-span-2">
                 <label className="block text-fg-2 font-semibold mb-1">Đường dẫn (link Drive/Docs/Sheet...):</label>

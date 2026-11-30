@@ -271,6 +271,9 @@ async function mainSuite() {
     check('K2', 'PB_SK', 'POST /docs luôn lưu vào ban mình', dSK.status === 201 && dSK.data?.department === 'Sự kiện', `ban: ${dSK.data?.department}`);
     rec('K3', 'TB_HT', 'PUT /docs ban khác', 403, await call(T.TB_HT, 'PUT', `/docs/${dSK.data?.id}`, { name: 'hack' }));
     rec('K7', 'PB_SK', 'POST /docs url=javascript:', 400, await call(T.PB_SK, 'POST', '/docs', { name: 'x', url: 'javascript:alert(1)' }));
+    rec('K8', 'CN', 'POST /docs với mã nhiệm kỳ không tồn tại', 404,
+      await call(T.CN, 'POST', '/docs', { name: 'Tài liệu thử', url: 'https://example.test/docs', termId: 'missing-test-term' }));
+    rec('K9', 'CN', 'GET /docs với giá trị bộ lọc ngoài 0/1', 400, await call(T.CN, 'GET', '/docs?all=invalid'));
 
     // ---- Ban hành kỳ họp
     const pub = (dept, a, extra = {}) => ({ meeting: { title: '[TEST] họp', date: future }, tasks: [{ title: '[TEST] việc họp', suggestedDepartment: dept, suggestedAssigneeId: a.id, suggestedDeadline: future, ...extra }] });
