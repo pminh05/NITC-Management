@@ -77,12 +77,12 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
 
   const quickNotes = isOverdue
     ? [
-        'Nhiệm vụ đã quá hạn, vui lòng nộp ngay hôm nay!',
-        'Ban Chủ nhiệm cần báo cáo gấp, hãy hoàn thành sớm!',
+        'Nhiệm vụ đã quá hạn, vui lòng nộp ngay hôm nay',
+        'Ban Chủ nhiệm cần báo cáo gấp, hãy hoàn thành sớm',
       ]
     : [
-        'Nhắc nhẹ: Sắp đến hạn chót, bạn nhớ nộp bài đúng hạn nhé!',
-        'Đừng quên đính kèm link Drive/Docs minh chứng khi nộp nhé!',
+        'Nhắc nhẹ: Sắp đến hạn chót, bạn nhớ nộp bài đúng hạn nhé',
+        'Đừng quên đính kèm link Drive/Docs minh chứng khi nộp nhé',
       ];
 
   const handleSend = async () => {
@@ -169,12 +169,12 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
                 {task.verificationType === 'report_required' ? (
                   <>
                     <FileCheck className="w-3.5 h-3.5 text-primary" />
-                    <span>Cần Báo cáo</span>
+                    <span>Cần báo cáo</span>
                   </>
                 ) : (
                   <>
                     <LinkIcon className="w-3.5 h-3.5 text-info" />
-                    <span>Cần Link</span>
+                    <span>Cần link</span>
                   </>
                 )}
               </div>

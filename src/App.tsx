@@ -412,7 +412,7 @@ export function App() {
       }
 
       showToast(
-        'Xuất bản việc thành công!',
+        'Xuất bản việc thành công',
         `Đã chuyển giao ${res.tasks.length} nhiệm vụ từ "${res.meeting.title}" vào Bảng điều hành.`
       );
     } catch (e) {
@@ -464,7 +464,7 @@ export function App() {
     );
     if (updated) {
       showToast(
-        'Đã gửi minh chứng!',
+        'Đã gửi minh chứng',
         'Nhiệm vụ đã chuyển sang trạng thái "Chờ duyệt". Ban lãnh đạo hoặc Trưởng/Phó ban sẽ nghiệm thu.',
         'info'
       );
@@ -510,7 +510,7 @@ export function App() {
     );
     if (updated) {
       celebrate();
-      showToast('Đã duyệt hoàn thành!', 'Nhiệm vụ đã được nghiệm thu và đánh dấu Hoàn thành');
+      showToast('Đã duyệt hoàn thành', 'Nhiệm vụ đã được nghiệm thu và đánh dấu Hoàn thành');
     }
   };
 
@@ -523,7 +523,7 @@ export function App() {
       { action: 'reject', reason: rejectReason }
     );
     if (updated) {
-      showToast('Đã yêu cầu nộp lại!', 'Nhiệm vụ đã được trả về cho thành viên kèm ghi chú chỉnh sửa.', 'warn');
+      showToast('Đã yêu cầu nộp lại', 'Nhiệm vụ đã được trả về cho thành viên kèm ghi chú chỉnh sửa.', 'warn');
     }
   };
 
@@ -536,7 +536,7 @@ export function App() {
     );
     if (updated) {
       celebrate();
-      showToast('Duyệt nhanh!', 'Đã đánh dấu hoàn thành nhiệm vụ.');
+      showToast('Duyệt nhanh', 'Đã đánh dấu hoàn thành nhiệm vụ.');
     }
   };
 
@@ -568,7 +568,7 @@ export function App() {
         `/tasks/${task.id}/remind`,
         { method: 'POST', body: { note } }
       );
-      showToast('Đã gửi lời nhắc!', res.message || `Đã gửi thông báo đôn đốc cho ${task.assigneeName}!`, 'info');
+      showToast('Đã gửi lời nhắc', res.message || `Đã gửi thông báo đôn đốc cho ${task.assigneeName}`, 'info');
       refreshNotifications();
     } catch (e) {
       showError(e);
@@ -686,7 +686,7 @@ export function App() {
       );
       const s = res.summary;
       showToast(
-        'Import thành công!',
+        'Import thành công',
         `Nhiệm kỳ ${s.term}${s.mode === 'archive' ? ' (lưu trữ — nhiệm kỳ hiện hành giữ nguyên)' : s.mode === 'newer' ? ' (đã thành nhiệm kỳ hiện hành)' : ''}: +${s.created} mới, cập nhật ${s.updated}, bỏ qua ${s.skipped}.`
       );
       // Reload terms + về chế độ nhiệm kỳ vừa import để nhìn thấy ngay
@@ -975,8 +975,8 @@ export function App() {
           <div className="flex w-full flex-col items-center justify-between gap-2 px-6 sm:flex-row">
             <span>NITC Command Center &copy; 2026 {clubName}</span>
             <div className="flex items-center gap-4 text-[11px]">
-              <span className="font-medium text-success">● Server + AI Engine Active</span>
-              <span>Phiên bản v3.0 Multi-user</span>
+              <span className="font-medium text-success">Máy chủ đang hoạt động</span>
+              <span>Phiên bản 3.0</span>
             </div>
           </div>
         </footer>

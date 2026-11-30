@@ -197,7 +197,7 @@ export const EvidenceReviewModal: React.FC<EvidenceReviewModalProps> = ({
                 className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30 transition active:scale-95 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4 text-fg" />
-                <span>Duyệt Hoàn Thành</span>
+                <span>Duyệt hoàn thành</span>
               </button>
             </>
           ) : (

@@ -159,7 +159,7 @@ export const QuickAddTaskModal: React.FC<QuickAddTaskModalProps> = ({
                 onChange={(e) => setVerificationType(e.target.value as any)}
                 className="w-full px-3 py-2 bg-surface-2 border border-border-strong rounded-xl text-fg font-medium focus:bg-surface focus:outline-none focus:border-primary cursor-pointer"
               >
-                <option value="link_required">Cần nộp Link URL</option>
+                <option value="link_required">Cần nộp link</option>
                 <option value="report_required">Cần nộp Báo cáo</option>
               </select>
             </div>

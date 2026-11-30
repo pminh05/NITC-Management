@@ -397,7 +397,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
             {normalDocs.map(renderRow)}
             {normalDocs.length === 0 && pinnedDocs.length === 0 && (
               <div className="p-10 text-center text-muted">
-                Kho trống trong phạm vi này. Thêm link Drive/Docs của CLB để mọi người cùng truy cập!
+                Kho trống trong phạm vi này. Thêm link Drive/Docs của CLB để mọi người cùng truy cập
               </div>
             )}
           </div>

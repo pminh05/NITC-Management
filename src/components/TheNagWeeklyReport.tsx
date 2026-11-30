@@ -141,7 +141,7 @@ ${
             `${i + 1}. [${t.department}] ${t.title} - Phụ trách: ${t.assigneeName} (Hạn: ${formatDateVN(t.deadline)})`
         )
         .join('\n')
-    : 'Không có công việc nào quá hạn. Toàn đội làm việc rất xuất sắc!'
+    : 'Không có công việc nào quá hạn. Toàn đội làm việc rất xuất sắc'
 }
 
 Đề nghị các Trưởng ban chủ động đôn đốc thành viên nộp link minh chứng / báo cáo để Chủ nhiệm phê duyệt trước phiên họp tuần tới.
@@ -169,7 +169,7 @@ Hệ thống NITC Command Center`;
         status: 'sent',
       });
       setIsSending(false);
-      setSuccessNotice('Đã gửi Báo cáo tuần thành công tới Toàn thể Ban Điều Hành NITC!');
+      setSuccessNotice('Đã gửi Báo cáo tuần thành công tới Toàn thể Ban Điều Hành NITC');
       setTimeout(() => setSuccessNotice(null), 4000);
     }, 600);
   };
@@ -183,7 +183,7 @@ Hệ thống NITC Command Center`;
       return next;
     });
     if (ok) {
-      setSuccessNotice(`Đã gửi nhắc việc tới ${task.assigneeName}!`);
+      setSuccessNotice(`Đã gửi nhắc việc tới ${task.assigneeName}`);
       setTimeout(() => setSuccessNotice(null), 3000);
     }
     return ok;
@@ -195,7 +195,7 @@ Hệ thống NITC Command Center`;
     for (const task of overdueTasks) {
       if (await onRemindTask(task)) sent += 1;
     }
-    setSuccessNotice(`Đã gửi nhắc việc tới người phụ trách của ${sent}/${overdueTasks.length} việc quá hạn!`);
+    setSuccessNotice(`Đã gửi nhắc việc tới người phụ trách của ${sent}/${overdueTasks.length} việc quá hạn`);
     setTimeout(() => setSuccessNotice(null), 4000);
   };
 
@@ -360,7 +360,7 @@ Hệ thống NITC Command Center`;
                     {copied ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-success" />
-                        <span className="text-success">Đã copy!</span>
+                        <span className="text-success">Đã copy</span>
                       </>
                     ) : (
                       <>
@@ -433,7 +433,7 @@ Hệ thống NITC Command Center`;
                       <div className="flex items-center gap-4 text-muted text-xs">
                         <span>Người phụ trách: <strong className="text-fg">{task.assigneeName}</strong></span>
                         <span>Hạn chót: <strong className="text-danger">{formatDateVN(task.deadline)}</strong></span>
-                        <span>Loại: {task.verificationType === 'link_required' ? 'Cần Link' : 'Cần Báo cáo'}</span>
+                        <span>Loại: {task.verificationType === 'link_required' ? 'Cần link' : 'Cần báo cáo'}</span>
                       </div>
                     </div>
 
@@ -451,7 +451,7 @@ Hệ thống NITC Command Center`;
             ) : (
               <div className="p-8 text-center bg-surface-2 rounded-xl border border-border text-muted">
                 <CheckCircle2 className="w-8 h-8 text-success mx-auto mb-2" />
-                <p className="font-semibold text-fg">Không có công việc nào bị quá hạn!</p>
+                <p className="font-semibold text-fg">Không có công việc nào bị quá hạn</p>
                 <p className="text-xs mt-1">Mọi thành viên đều đang duy trì tiến độ hoàn hảo.</p>
               </div>
             )}

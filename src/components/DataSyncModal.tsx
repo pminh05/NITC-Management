@@ -75,7 +75,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
       `"${t.assigneeName.replace(/"/g, '""')}"`,
       t.deadline,
       t.status,
-      t.verificationType === 'link_required' ? 'Cần Link' : 'Cần Báo Cáo',
+      t.verificationType === 'link_required' ? 'Cần link' : 'Cần báo cáo',
       `"${(t.evidenceLink || '').replace(/"/g, '""')}"`,
       `"${(t.evidenceReport || '').replace(/"/g, '""')}"`,
       `"${(t.approvalNote || '').replace(/"/g, '""')}"`,
@@ -92,7 +92,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
     link.click();
     document.body.removeChild(link);
 
-    setSuccessMsg('Đã xuất file CSV (tương thích 100% Google Sheets & Excel)!');
+    setSuccessMsg('Đã xuất file CSV (tương thích 100% Google Sheets & Excel)');
     setTimeout(() => setSuccessMsg(null), 3000);
   };
 
@@ -118,7 +118,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
     link.click();
     document.body.removeChild(link);
 
-    setSuccessMsg('Đã xuất bản sao lưu hệ thống định dạng JSON!');
+    setSuccessMsg('Đã xuất bản sao lưu hệ thống định dạng JSON');
     setTimeout(() => setSuccessMsg(null), 3000);
   };
 
@@ -134,7 +134,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
         const parsed = JSON.parse(content);
         if (parsed.tasks || parsed.meetings || parsed.members) {
           onImportAllData(parsed);
-          setSuccessMsg('Khôi phục dữ liệu từ tệp tin thành công!');
+          setSuccessMsg('Khôi phục dữ liệu từ tệp tin thành công');
           setTimeout(() => setSuccessMsg(null), 3000);
         } else {
           toast('Không khôi phục được', 'Tệp tin không đúng định dạng sao lưu NITC Command Center.', 'warn');
@@ -158,7 +158,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
             </div>
             <div>
               <h2 className="text-lg font-bold text-fg tracking-tight">
-                Lưu Trữ Dữ Liệu & Đồng Bộ Google Sheets
+                Lưu trữ dữ liệu và đồng bộ Google Sheets
               </h2>
               <p className="text-muted">
                 Quy tắc lưu trữ tập trung: Xuất file Google Sheet CSV, sao lưu JSON và khôi phục
@@ -276,7 +276,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
                   })
                 ) {
                   onResetToDemo();
-                  setSuccessMsg('Đã khôi phục về dữ liệu mẫu NITC chuẩn thành công!');
+                  setSuccessMsg('Đã khôi phục về dữ liệu mẫu NITC chuẩn thành công');
                   setTimeout(() => setSuccessMsg(null), 3000);
                 }
               }}

@@ -144,7 +144,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                 <FileCheck className="w-3 h-3" /> Xác minh
               </div>
               <div className="text-fg font-bold">
-                {task.verificationType === 'link_required' ? 'Cần Link sản phẩm' : 'Báo cáo 2 câu'}
+                {task.verificationType === 'link_required' ? 'Cần link sản phẩm' : 'Báo cáo 2 câu'}
               </div>
             </div>
           </div>

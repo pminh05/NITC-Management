@@ -64,16 +64,6 @@ function evidenceLabel(t: Task): { icon: LucideIcon; text: string } | null {
   return null;
 }
 
-function greetingNow(): string {
-  const hour = Number(
-    new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
-  );
-  if (hour < 11) return 'Chào buổi sáng';
-  if (hour < 13) return 'Chào buổi trưa';
-  if (hour < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
-}
-
 function dateLabelNow(): string {
   const s = new Intl.DateTimeFormat('vi-VN', {
     weekday: 'long',
@@ -209,8 +199,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
   const header = (
     <section className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="font-display text-[24px] font-bold leading-tight tracking-[-0.4px] text-fg sm:text-[28px]">
-          {greetingNow()}, {firstName}
+        <h1 className="font-display text-[24px] font-semibold leading-tight tracking-[-0.2px] text-fg sm:text-[28px]">
+          Tổng quan
         </h1>
         <p className="mt-1 text-[14px] text-muted">
           {dateLabelNow()} · {scope}

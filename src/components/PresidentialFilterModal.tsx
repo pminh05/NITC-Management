@@ -176,7 +176,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
               if (!currentWarnings.some((m) => m.includes('VẮNG HỌP'))) {
                 updated.warningMessages = [
                   ...currentWarnings,
-                  `Cảnh báo: ${selectedMember.name} VẮNG HỌP!`,
+                  `Cảnh báo: ${selectedMember.name} VẮNG HỌP`,
                 ];
               }
             } else {
@@ -417,7 +417,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>Xem Bản Gốc BBH</span>
+            <span>Xem biên bản gốc</span>
           </button>
           <button
             type="button"
@@ -429,7 +429,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Danh Sách Việc ({safeTasks.length})</span>
+            <span>Danh sách việc ({safeTasks.length})</span>
           </button>
         </div>
 
@@ -755,7 +755,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               }`}
                             >
                               <LinkIcon className="w-3 h-3" />
-                              <span>Cần Link</span>
+                              <span>Cần link</span>
                             </button>
 
                             <button
@@ -772,7 +772,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               }`}
                             >
                               <FileCheck className="w-3 h-3" />
-                              <span>Cần Báo cáo</span>
+                              <span>Cần báo cáo</span>
                             </button>
                           </div>
                         </div>
@@ -816,7 +816,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                         <div className="mb-3.5 p-3.5 bg-warning-bg border border-warning-bar/30 rounded-xl text-xs space-y-2.5 animate-in fade-in duration-150 shadow-2xs">
                           <div className="flex items-center gap-2 font-bold text-warning">
                             <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
-                            <span>PHÁT HIỆN TRÙNG TÊN: Tên "{task.rawAssigneeText}" trùng với nhiều thành viên!</span>
+                            <span>Trùng tên: tên "{task.rawAssigneeText}" trùng với nhiều thành viên</span>
                           </div>
                           <p className="text-warning font-medium">
                             Biên bản họp ghi: <em>"{task.rawAssigneeText}"</em>. AI không tự ý suy đoán. Vui lòng bấm chọn người phụ trách trong {departmentLabel(task.suggestedDepartment)} bên dưới, hoặc tìm ở ô Người phụ trách:
@@ -876,7 +876,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                           <div className="flex items-center gap-2 font-bold text-danger">
                             <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
                             <span>
-                              CẢNH BÁO VẮNG MẶT: <strong>{task.suggestedAssigneeName}</strong> nằm trong danh sách VẮNG HỌP của biên bản này!
+                              Vắng mặt: <strong>{task.suggestedAssigneeName}</strong> có trong danh sách vắng họp của biên bản này
                             </span>
                           </div>
                           <span className="text-[11px] text-danger font-bold self-start sm:self-auto">

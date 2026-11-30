@@ -300,7 +300,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                   <ScrollText className="w-6 h-6 animate-pulse text-primary" />
                 </div>
                 <h3 className="text-base font-bold text-fg">
-                  NITC AI Engine đang xử lý biên bản...
+                  AI đang đọc biên bản…
                 </h3>
                 <p className="text-xs text-muted">
                   Quét ngữ nghĩa, đối chiếu danh bạ & kiểm tra các quy tắc lãnh đạo
@@ -404,11 +404,8 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-bold text-fg">
-                  Nhập Biên bản họp — AI Tự Trích Xuất Việc
+                  Nhập biên bản họp
                 </h2>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-light text-primary border border-primary/30">
-                  NITC AI Engine
-                </span>
               </div>
               <p className="text-xs text-muted">
                 Tự động quét mục Thảo luận & Kế hoạch, quy đổi ngày tháng và phát hiện gán việc
@@ -686,7 +683,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
             ) : (
               <>
                 <ScrollText className="w-4 h-4 text-warning" />
-                <span>Phân tích & Mở Màn hình Đối soát</span>
+                <span>Phân tích và đối soát</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
