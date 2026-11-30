@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
-  Sparkles,
+  ScrollText,
   Link as LinkIcon,
+  ClipboardPaste,
+  FileImage,
   X,
   FileText,
   Calendar,
@@ -295,7 +297,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
               {/* Top animation & title */}
               <div className="text-center space-y-2">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary-light text-primary border border-primary/30">
-                  <Sparkles className="w-6 h-6 animate-pulse text-primary" />
+                  <ScrollText className="w-6 h-6 animate-pulse text-primary" />
                 </div>
                 <h3 className="text-base font-bold text-fg">
                   NITC AI Engine đang xử lý biên bản...
@@ -397,7 +399,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
         <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-surface sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-primary-light text-primary border border-primary/30">
-              <Sparkles className="w-5 h-5 text-primary" />
+              <ScrollText className="w-5 h-5 text-primary" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -486,7 +488,8 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                     : 'text-muted hover:text-fg hover:bg-[#F2F4F7]'
                 }`}
               >
-                <span>📋 Dán văn bản</span>
+                <ClipboardPaste className="size-3.5" aria-hidden="true" />
+                <span>Dán văn bản</span>
               </button>
               <button
                 type="button"
@@ -497,7 +500,8 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                     : 'text-muted hover:text-fg hover:bg-[#F2F4F7]'
                 }`}
               >
-                <span>🔗 Link Google Docs</span>
+                <LinkIcon className="size-3.5" aria-hidden="true" />
+                <span>Link Google Docs</span>
               </button>
               <button
                 type="button"
@@ -508,7 +512,8 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                     : 'text-muted hover:text-fg hover:bg-[#F2F4F7]'
                 }`}
               >
-                <span>📷 Ảnh / PDF (OCR)</span>
+                <FileImage className="size-3.5" aria-hidden="true" />
+                <span>Ảnh / PDF (OCR)</span>
               </button>
             </div>
           </div>
@@ -592,7 +597,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
                     }}
                     className="px-2.5 py-1.5 rounded-lg bg-danger-bg text-danger hover:bg-danger-bg text-xs font-semibold transition cursor-pointer border border-danger-bar/30"
                   >
-                    ✕ Xóa tệp đã chọn
+                    Xóa tệp đã chọn
                   </button>
                 </div>
               )}
@@ -680,7 +685,7 @@ export const MeetingParserModal: React.FC<MeetingParserModalProps> = ({
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-warning" />
+                <ScrollText className="w-4 h-4 text-warning" />
                 <span>Phân tích & Mở Màn hình Đối soát</span>
                 <ArrowRight className="w-4 h-4" />
               </>

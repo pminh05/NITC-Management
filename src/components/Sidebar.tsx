@@ -3,7 +3,7 @@ import {
   LayoutDashboard,
   KanbanSquare,
   Inbox,
-  Sparkles,
+  ScrollText,
   CalendarDays,
   Trophy,
   BarChart3,
@@ -139,7 +139,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             ) : undefined
           }
         />
-        {canManageMeetings && <NavItem icon={Sparkles} label="Biên bản họp (AI)" active={view === 'meetings'} {...linkTo('meetings')} />}
+        {canManageMeetings && <NavItem icon={ScrollText} label="Biên bản họp (AI)" active={view === 'meetings'} {...linkTo('meetings')} />}
         <NavItem icon={CalendarDays} label="Lịch tổng" active={view === 'calendar'} {...linkTo('calendar')} />
         <NavItem icon={Trophy} label="Bảng xếp hạng" active={view === 'leaderboard'} {...linkTo('leaderboard')} />
         <NavItem icon={BarChart3} label="Phân tích" active={view === 'analytics'} {...linkTo('analytics')} />

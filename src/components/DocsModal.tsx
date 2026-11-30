@@ -17,14 +17,6 @@ import {
 import { api } from '../api/client';
 import { Doc, Member, Term } from '../types';
 
-const DEPT_EMOJI: Record<string, string> = {
-  'Học thuật': '💻',
-  'Truyền thông': '📢',
-  'Sự kiện': '📅',
-  'Đối ngoại': '🤝',
-  'Ban Chủ nhiệm': '🌐', // = TÀI LIỆU CHUNG
-};
-
 const TYPE_META: Record<string, { icon: React.ReactNode; label: string }> = {
   drive: { icon: <FolderOpen className="w-4 h-4" />, label: 'Thư mục Drive' },
   sheet: { icon: <FileSpreadsheet className="w-4 h-4 text-success" />, label: 'Google Sheet' },
@@ -169,7 +161,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
   if (!isOpen) return null;
 
   const deptLabel = (dept: string) =>
-    dept === 'Ban Chủ nhiệm' ? '🌐 Tài liệu chung' : `${DEPT_EMOJI[dept] || ''} Ban ${dept}`;
+    dept === 'Ban Chủ nhiệm' ? 'Tài liệu chung' : `Ban ${dept}`;
 
   const renderRow = (d: DocRow) => {
     const canEditThis = isLeadership || (isDeptHead && d.department === authMember.department);
@@ -266,12 +258,12 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
               className="px-2.5 py-1.5 bg-surface border border-border rounded-lg text-fg focus:outline-none focus:border-sky-500 cursor-pointer"
               title="Xem theo nhiệm kỳ"
             >
-              <option value="active">⭐ Nhiệm kỳ hiện hành{activeTerm ? `: ${activeTerm.name}` : ''}</option>
+              <option value="active">Nhiệm kỳ hiện hành{activeTerm ? `: ${activeTerm.name}` : ''}</option>
               <option value="all">Tất cả nhiệm kỳ</option>
               {terms
                 .filter((t) => !t.isActive)
                 .map((t) => (
-                  <option key={t.id} value={t.id}>📦 {t.name}</option>
+                  <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
             </select>
 
@@ -282,9 +274,9 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
               title="Lọc theo nơi lưu trữ"
             >
               <option value="all">Tất cả nơi lưu</option>
-              <option value="Ban Chủ nhiệm">🌐 Tài liệu chung</option>
+              <option value="Ban Chủ nhiệm">Tài liệu chung</option>
               {DEPARTMENTS.map((d) => (
-                <option key={d} value={d}>{DEPT_EMOJI[d]} Riêng ban {d}</option>
+                <option key={d} value={d}>Riêng ban {d}</option>
               ))}
             </select>
 
@@ -364,9 +356,9 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
                   disabled={isDeptHead && !isLeadership}
                   className="w-full px-3 py-1.5 bg-surface border border-border rounded-lg text-fg focus:outline-none focus:border-sky-500 disabled:opacity-60"
                 >
-                  {isLeadership && <option value="Ban Chủ nhiệm">🌐 Tài liệu chung (toàn CLB)</option>}
+                  {isLeadership && <option value="Ban Chủ nhiệm">Tài liệu chung (toàn CLB)</option>}
                   {DEPARTMENTS.map((d) => (
-                    <option key={d} value={d}>{DEPT_EMOJI[d]} Riêng ban {d}</option>
+                    <option key={d} value={d}>Riêng ban {d}</option>
                   ))}
                 </select>
               </div>

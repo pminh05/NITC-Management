@@ -510,7 +510,7 @@ export function App() {
     );
     if (updated) {
       celebrate();
-      showToast('Đã duyệt hoàn thành!', 'Nhiệm vụ đã được nghiệm thu và đánh dấu Hoàn thành ✅');
+      showToast('Đã duyệt hoàn thành!', 'Nhiệm vụ đã được nghiệm thu và đánh dấu Hoàn thành');
     }
   };
 
@@ -568,7 +568,7 @@ export function App() {
         `/tasks/${task.id}/remind`,
         { method: 'POST', body: { note } }
       );
-      showToast('Đã gửi lời nhắc! 🔔', res.message || `Đã gửi thông báo đôn đốc cho ${task.assigneeName}!`, 'info');
+      showToast('Đã gửi lời nhắc!', res.message || `Đã gửi thông báo đôn đốc cho ${task.assigneeName}!`, 'info');
       refreshNotifications();
     } catch (e) {
       showError(e);

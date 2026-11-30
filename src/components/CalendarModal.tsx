@@ -38,7 +38,7 @@ const DEPARTMENT_STYLE: Record<string, string> = {
 const STATUS_BADGE: Record<string, { label: string; style: string }> = {
   in_progress: { label: 'Đang làm', style: 'bg-info-bg text-primary border-info-bar/30' },
   pending_approval: { label: 'Chờ duyệt', style: 'bg-warning-bg text-warning border-warning-bar/30' },
-  overdue: { label: 'Quá hạn 🚨', style: 'bg-danger-bg text-danger border-danger-bar/30 font-bold' },
+  overdue: { label: 'Quá hạn', style: 'bg-danger-bg text-danger border-danger-bar/30 font-bold' },
   completed: { label: 'Đã xong', style: 'bg-success-bg text-success border-success-bar/30' },
   draft: { label: 'Bản nháp', style: 'bg-[#F2F4F7] text-fg-2 border-border-strong' },
 };
@@ -293,7 +293,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
                       <div className="hidden sm:block space-y-0.5">
                         {cellMeetings.length > 0 && (
                           <div className="text-[9px] text-primary bg-primary-light px-1 py-0.5 rounded border border-primary/30 truncate font-semibold">
-                            🤝 {cellMeetings.length} họp
+                            {cellMeetings.length} họp
                           </div>
                         )}
                         {cellTasks.slice(0, 2).map((t) => (
@@ -366,7 +366,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
             <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
               {selectedDay && dayMeetings.length === 0 && dayTasks.length === 0 && (
                 <div className="text-muted text-xs py-8 text-center flex flex-col items-center justify-center gap-2">
-                  <span>📅</span>
+                  <CalendarDays className="size-5 text-muted" strokeWidth={1.5} aria-hidden="true" />
                   <span>Không có deadline hay kỳ họp nào trong ngày này.</span>
                 </div>
               )}
@@ -375,7 +375,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
               {dayMeetings.map((m) => (
                 <div key={m.id} className="p-3 rounded-xl bg-primary-light border border-primary/30 space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
-                    <span>🤝</span>
+                    <CalendarDays className="size-3.5" aria-hidden="true" />
                     <span>{m.title}</span>
                   </div>
                   <div className="text-[11px] text-muted flex items-center justify-between pt-1">
@@ -446,7 +446,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
 
         {/* 4. Footer */}
         <div className="px-6 py-3 border-t border-border bg-surface flex items-center justify-between text-muted shrink-0">
-          <span className="text-xs">💡 Bấm vào ô ngày để xem danh sách hoặc bấm trực tiếp vào thẻ công việc để mở chi tiết.</span>
+          <span className="text-xs">Bấm vào ô ngày để xem danh sách hoặc bấm trực tiếp vào thẻ công việc để mở chi tiết.</span>
           <button
             onClick={onClose}
             className={`${asPage ? 'hidden' : ''} px-4 py-1.5 rounded-lg bg-surface-2 hover:bg-[#F2F4F7] text-fg font-semibold cursor-pointer transition`}

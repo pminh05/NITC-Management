@@ -168,7 +168,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
       ? `Cập nhật danh bạ nhiệm kỳ hiện hành ${termName}: thành viên trùng email được cập nhật, người mới được tạo tài khoản.`
       : `${termName} cũ hơn nhiệm kỳ hiện hành ${activeName} → chỉ nhập LƯU TRỮ: nhiệm kỳ hiện hành giữ nguyên, người đã có trong hệ thống không bị sửa, người mới lưu ở trạng thái "Cựu thành viên" và không có tài khoản đăng nhập.`;
     const mismatch = fileTermName && fileTermName !== termName
-      ? `\n\n⚠ Tên file có nhiệm kỳ ${fileTermName} nhưng ô "Nhiệm kỳ mới" đang là ${termName}. Nếu nhầm, bấm Hủy và sửa ô nhiệm kỳ.`
+      ? `\n\nTên file có nhiệm kỳ ${fileTermName} nhưng ô "Nhiệm kỳ mới" đang là ${termName}. Nếu nhầm, bấm Hủy và sửa ô nhiệm kỳ.`
       : '';
     const ok = await confirmDialog({
       title: `Import "${file.name}" vào nhiệm kỳ ${termName}?`,
@@ -273,14 +273,14 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                 title="Xem roster theo nhiệm kỳ"
               >
                 <option value="active">
-                  ⭐ Nhiệm kỳ hiện hành{activeTerm ? `: ${activeTerm.name}` : ''}
+                  Nhiệm kỳ hiện hành{activeTerm ? `: ${activeTerm.name}` : ''}
                 </option>
                 <option value="all">Tất cả nhiệm kỳ</option>
                 {terms
                   .filter((t) => !t.isActive)
                   .map((t) => (
                     <option key={t.id} value={t.id}>
-                      📦 {t.name} ({t.memberCount} TV)
+                      {t.name} ({t.memberCount} TV)
                     </option>
                   ))}
               </select>
@@ -387,7 +387,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
         {importResult && (
           <div className="mx-4 mt-3 p-3 bg-success-bg border border-success-bar/30 rounded-lg text-success space-y-1">
             <div className="font-bold text-success">
-              ✅ Import nhiệm kỳ {importResult.term}
+              Import nhiệm kỳ {importResult.term}
               {importResult.mode === 'archive' ? ' (lưu trữ)' : ''} thành công: +{importResult.created} thành viên mới,
               cập nhật {importResult.updated}, bỏ qua {importResult.skipped}
             </div>
@@ -401,7 +401,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
             </div>
             {importResult.skippedRows.length > 0 && (
               <div className="text-[11px] text-warning">
-                ⚠ {importResult.skippedRows.slice(0, 3).join(' | ')}
+                {importResult.skippedRows.slice(0, 3).join(' | ')}
                 {importResult.skippedRows.length > 3 ? ` … (+${importResult.skippedRows.length - 3})` : ''}
               </div>
             )}
@@ -634,7 +634,7 @@ export const RosterManagerModal: React.FC<RosterManagerModalProps> = ({
                         </span>
                       </td>
                       <td className="p-3 text-fg-2 font-medium whitespace-nowrap">
-                        {m.department === 'Ban Chủ nhiệm' ? '👑 Chủ nhiệm' : m.department}
+                        {m.department}
                       </td>
                       <td className="p-3 font-mono text-muted whitespace-nowrap">
                         <div className="truncate max-w-[180px]" title={m.email}>{m.email}</div>

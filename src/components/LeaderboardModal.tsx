@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Trophy, Users, RefreshCw } from 'lucide-react';
 import { api } from '../api/client';
+import { DeptIcon, DEPARTMENTS } from './ui/DeptIcon';
 import { Member } from '../types';
 
 interface MemberKpiRow {
@@ -35,15 +36,6 @@ interface KpiData {
   departments: DeptKpiRow[];
 }
 
-const DEPT_EMOJI: Record<string, string> = {
-  'Học thuật': '💻',
-  'Truyền thông': '📢',
-  'Sự kiện': '📅',
-  'Đối ngoại': '🤝',
-  'Ban Chủ nhiệm': '👑',
-};
-
-const MEDALS = ['🥇', '🥈', '🥉'];
 
 export const LeaderboardModal: React.FC<{
   isOpen: boolean;
@@ -111,7 +103,7 @@ export const LeaderboardModal: React.FC<{
                 tab === 'members' ? 'bg-primary text-white' : 'bg-surface-2 text-fg-2 hover:bg-[#F2F4F7]'
               }`}
             >
-              🧑‍💻 Cá nhân
+              Cá nhân
             </button>
             <button
               onClick={() => setTab('departments')}
@@ -119,7 +111,7 @@ export const LeaderboardModal: React.FC<{
                 tab === 'departments' ? 'bg-primary text-white' : 'bg-surface-2 text-fg-2 hover:bg-[#F2F4F7]'
               }`}
             >
-              🏢 Theo ban
+              Theo ban
             </button>
           </div>
           <div className="flex items-center gap-1.5">
@@ -129,10 +121,10 @@ export const LeaderboardModal: React.FC<{
               className="px-2.5 py-1.5 rounded-lg bg-surface-2 border border-border text-fg-2 text-xs font-semibold focus:outline-none focus:border-primary cursor-pointer"
               title="Lọc bảng xếp hạng theo ban"
             >
-              <option value="all">🌐 Tất cả ban</option>
-              {Object.keys(DEPT_EMOJI).map((d) => (
+              <option value="all">Tất cả ban</option>
+              {DEPARTMENTS.map((d) => (
                 <option key={d} value={d}>
-                  {DEPT_EMOJI[d]} Ban {d}
+                  Ban {d}
                 </option>
               ))}
             </select>
@@ -175,7 +167,7 @@ export const LeaderboardModal: React.FC<{
                     return (
                       <tr key={m.memberId} className={`transition ${isMe ? 'bg-primary-light' : 'hover:bg-surface-2'}`}>
                         <td className="p-3 text-center font-bold text-fg-2">
-                          {MEDALS[i] || i + 1}
+                          {i + 1}
                         </td>
                         <td className="p-3 font-semibold text-fg">
                           {m.name}
@@ -187,7 +179,7 @@ export const LeaderboardModal: React.FC<{
                           <span className="block text-[10px] text-muted font-normal">{m.role}</span>
                         </td>
                         <td className="p-3 text-fg-2 whitespace-nowrap">
-                          {DEPT_EMOJI[m.department] || ''} {m.department}
+                          {m.department}
                         </td>
                         <td className="p-3 text-center text-fg-2">{m.total}</td>
                         <td className="p-3 text-center">
@@ -229,12 +221,12 @@ export const LeaderboardModal: React.FC<{
                   <div key={d.department} className="bg-surface-2 border border-border rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-lg">{DEPT_EMOJI[d.department] || '🏢'}</span>
+                        <DeptIcon dept={d.department} className="size-4 text-muted" />
                         <div>
                           <span className="text-sm font-bold text-fg">Ban {d.department}</span>
                           <span className="text-[11px] text-muted ml-2">{d.memberCount} thành viên</span>
                         </div>
-                        {MEDALS[i] && <span className="text-base">{MEDALS[i]}</span>}
+                        {i < 3 && <span className="text-xs font-medium text-muted tabular-nums">Hạng {i + 1}</span>}
                       </div>
                       <div className="text-right">
                         <span className={`text-base font-bold ${pointsColor(d.points)}`}>{d.points > 0 ? `+${d.points}` : d.points}</span>
@@ -249,7 +241,7 @@ export const LeaderboardModal: React.FC<{
                         {d.completed}/{d.total} việc hoàn thành (<strong className="text-fg-2">{rate}%</strong>)
                       </span>
                       <span className={d.overdue > 0 ? 'text-danger font-semibold' : ''}>
-                        {d.overdue > 0 ? `⚠ ${d.overdue} việc quá hạn` : '✓ Không có việc quá hạn'}
+                        {d.overdue > 0 ? `${d.overdue} việc quá hạn` : 'Không có việc quá hạn'}
                       </span>
                     </div>
                   </div>

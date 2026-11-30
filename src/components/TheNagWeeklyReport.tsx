@@ -9,7 +9,7 @@ import {
   Calendar,
   X,
   Clock,
-  Sparkles,
+  ScrollText,
   Check,
   Flame,
   FileText,
@@ -410,7 +410,7 @@ Hệ thống NITC Command Center`;
                   className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold flex items-center gap-1.5 shadow-md transition active:scale-95 shrink-0"
                 >
                   <Flame className="w-4 h-4" />
-                  <span>Nhắc tất cả việc quá hạn ⚡</span>
+                  <span>Nhắc tất cả việc quá hạn</span>
                 </button>
               )}
             </div>

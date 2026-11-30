@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Layers,
-  Sparkles,
+  ScrollText,
   LayoutGrid,
   Kanban,
   Table as TableIcon,
@@ -256,7 +256,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     in_progress: { label: 'Đang làm', color: 'bg-blue-50 text-blue-700 border-blue-200' },
     pending_approval: { label: 'Chờ duyệt', color: 'bg-amber-100 text-amber-800 border-amber-300 font-bold' },
     completed: { label: 'Đã hoàn thành', color: 'bg-emerald-50 text-emerald-700 border-emerald-300' },
-    overdue: { label: 'Quá hạn 🚨', color: 'bg-red-100 text-red-700 border-red-300 font-bold' },
+    overdue: { label: 'Quá hạn', color: 'bg-red-100 text-red-700 border-red-300 font-bold' },
   };
 
   return (
@@ -1136,7 +1136,7 @@ const EmptyTaskState: React.FC<EmptyTaskStateProps> = ({
             onClick={onOpenBBHParser}
             className="btn-primary inline-flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-[14px] font-medium transition cursor-pointer"
           >
-            <Sparkles className="size-4" />
+            <ScrollText className="size-4" />
             Nhập biên bản họp
           </button>
         )}

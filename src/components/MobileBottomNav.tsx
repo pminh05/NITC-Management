@@ -7,7 +7,7 @@ import {
   Calendar,
   Menu,
   X,
-  Sparkles,
+  ScrollText,
   FileText,
   AlertTriangle,
   Trophy,
@@ -179,7 +179,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         </button>
       </nav>
 
-      {/* 2. QUICK ACTION SHEET (Nút ➕ ở giữa) */}
+      {/* 2. QUICK ACTION SHEET (Nút ở giữa) */}
       {isActionSheetOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-[#101828]/50 backdrop-blur-xs animate-in fade-in duration-200">
           <div
@@ -193,7 +193,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-blue-50 text-primary rounded-xl font-bold">
-                  <Sparkles className="w-4 h-4" />
+                  <ScrollText className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-fg">Thao Tác Nhanh</h3>
@@ -222,7 +222,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/20 shrink-0">
-                      <Sparkles className="w-5 h-5" />
+                      <ScrollText className="w-5 h-5" />
                     </div>
                     <div>
                       <h4 className="font-bold text-sm text-fg">Nhập Biên Bản Họp (AI)</h4>
@@ -309,7 +309,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         </div>
       )}
 
-      {/* 3. MORE DRAWER (Tab ☰ Thêm) */}
+      {/* 3. MORE DRAWER (Tab Thêm) */}
       {isMoreDrawerOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-[#101828]/50 backdrop-blur-xs animate-in fade-in duration-200">
           <div
@@ -324,7 +324,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className="p-3.5 rounded-2xl bg-surface-2 border border-border flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-[#E0EAFF] text-[#3538CD] flex items-center justify-center font-bold text-sm">
-                  {authMember.role === 'Chủ nhiệm' ? '👑' : authMember.department.charAt(0)}
+                  {authMember.name.trim().split(/\s+/).slice(-1)[0].charAt(0)}
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-fg">{authMember.name}</h4>

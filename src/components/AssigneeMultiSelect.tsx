@@ -93,7 +93,7 @@ export const AssigneeMultiSelect: React.FC<AssigneeMultiSelectProps> = ({
 
   const summary = (() => {
     if (safeSelectedIds.length === 0) return '-- Chưa chọn người phụ trách --';
-    if (allSelected) return `👥 Cả ban (${safeMembers.length} người)`;
+    if (allSelected) return `Cả ban (${safeMembers.length} người)`;
     if (safeSelectedIds.length === 1) return firstName || '1 người';
     return `${firstName} +${safeSelectedIds.length - 1} người`;
   })();

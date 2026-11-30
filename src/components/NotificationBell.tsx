@@ -1,5 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, Check, CheckCheck, Settings2 } from 'lucide-react';
+import {
+  AlarmClock,
+  BarChart3,
+  Bell,
+  CalendarClock,
+  Check,
+  CheckCheck,
+  CheckCircle2,
+  Inbox,
+  Megaphone,
+  Paperclip,
+  Pin,
+  Settings2,
+  TriangleAlert,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react';
 import { AppNotification } from '../types';
 import { api } from '../api/client';
 
@@ -15,17 +31,17 @@ interface NotificationBellProps {
 }
 
 // Ô icon theo loại thông báo: nền nhạt, chữ đậm cùng sắc (giao diện sáng)
-const TYPE_META: Record<string, { icon: string; color: string }> = {
-  task_assigned: { icon: '📌', color: 'bg-primary-light border-primary/20' },
-  deadline_tomorrow: { icon: '⏰', color: 'bg-warning-bg border-warning-bar/25' },
-  deadline_today: { icon: '🔥', color: 'bg-warning-bg border-warning-bar/25' },
-  overdue: { icon: '🚨', color: 'bg-danger-bg border-danger-bar/25' },
-  evidence_submitted: { icon: '📥', color: 'bg-info-bg border-info-bar/25' },
-  evidence_approved: { icon: '✅', color: 'bg-success-bg border-success-bar/25' },
-  evidence_rejected: { icon: '↩️', color: 'bg-warning-bg border-warning-bar/25' },
-  sticky_carried: { icon: '📎', color: 'bg-surface-2 border-border' },
-  weekly_summary: { icon: '📊', color: 'bg-primary-light border-primary/20' },
-  broadcast: { icon: '📢', color: 'bg-surface-2 border-border' },
+const TYPE_META: Record<string, { icon: LucideIcon; color: string }> = {
+  task_assigned: { icon: Pin, color: 'bg-primary-light border-primary/20 text-primary' },
+  deadline_tomorrow: { icon: AlarmClock, color: 'bg-warning-bg border-warning-bar/25 text-warning' },
+  deadline_today: { icon: CalendarClock, color: 'bg-warning-bg border-warning-bar/25 text-warning' },
+  overdue: { icon: TriangleAlert, color: 'bg-danger-bg border-danger-bar/25 text-danger' },
+  evidence_submitted: { icon: Inbox, color: 'bg-info-bg border-info-bar/25 text-info' },
+  evidence_approved: { icon: CheckCircle2, color: 'bg-success-bg border-success-bar/25 text-success' },
+  evidence_rejected: { icon: Undo2, color: 'bg-warning-bg border-warning-bar/25 text-warning' },
+  sticky_carried: { icon: Paperclip, color: 'bg-surface-2 border-border text-muted' },
+  weekly_summary: { icon: BarChart3, color: 'bg-primary-light border-primary/20 text-primary' },
+  broadcast: { icon: Megaphone, color: 'bg-surface-2 border-border text-muted' },
 };
 
 function timeAgoVN(iso: string): string {
@@ -223,7 +239,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                 title={n.taskId ? 'Bấm để mở chi tiết công việc' : ''}
               >
                 <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg border text-sm ${meta.color}`}>
-                  {meta.icon}
+                  <meta.icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">

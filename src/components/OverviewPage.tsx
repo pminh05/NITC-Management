@@ -9,7 +9,7 @@ import {
   BellRing,
   CheckCheck,
   Plus,
-  Sparkles,
+  ScrollText,
   LucideIcon,
 } from 'lucide-react';
 import { Member, Task } from '../types';
@@ -281,7 +281,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   onClick={onOpenParser}
                   className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-border-strong bg-surface px-3.5 text-[14px] font-medium text-fg-2 hover:bg-surface-2 cursor-pointer"
                 >
-                  <Sparkles className="size-4" />
+                  <ScrollText className="size-4" />
                   Nhập biên bản AI
                 </button>
               )}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BellRing, ChevronRight, Eye, EyeOff, Info, Loader2, ShieldCheck, Sparkles, TriangleAlert } from 'lucide-react';
+import { BellRing, ChevronRight, Eye, EyeOff, Info, Loader2, ShieldCheck, ScrollText, TriangleAlert } from 'lucide-react';
 import { api, setToken } from '../api/client';
 import { Member } from '../types';
 import { BrandMark } from './ui/BrandMark';
@@ -24,7 +24,7 @@ interface AuthConfig {
 
 // Ba việc chính của hệ thống, hiện ở cột giới thiệu
 const FEATURES = [
-  { icon: Sparkles, title: 'AI đọc biên bản họp', text: 'Dán biên bản, AI tự tách thành việc cho từng ban' },
+  { icon: ScrollText, title: 'AI đọc biên bản họp', text: 'Dán biên bản, AI tự tách thành việc cho từng ban' },
   { icon: ShieldCheck, title: 'Nộp và duyệt minh chứng', text: 'Thành viên nộp link hoặc báo cáo, ban điều hành duyệt ngay' },
   { icon: BellRing, title: 'Nhắc việc tự động', text: 'Nhắc việc quá hạn và gửi báo cáo tuần cho Ban Chủ nhiệm' },
 ];

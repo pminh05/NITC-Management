@@ -10,7 +10,7 @@ import {
   User,
   X,
   MessageSquare,
-  Sparkles,
+  ScrollText,
 } from 'lucide-react';
 import { Task } from '../types';
 import { formatDateTimeVN } from '../utils/dateUtils';
@@ -107,7 +107,7 @@ export const EvidenceReviewModal: React.FC<EvidenceReviewModalProps> = ({
           {/* Ghi chú yêu cầu cập nhật từ thành viên */}
           {task.updateRequestedAt && (
             <div className="p-3 bg-primary-light border border-primary/30 rounded-xl space-y-1">
-              <div className="text-primary font-bold text-xs">📥 Yêu cầu cập nhật từ thành viên</div>
+              <div className="text-primary font-bold text-xs">Yêu cầu cập nhật từ thành viên</div>
               <div className="text-fg-2">{task.updateRequestNote || '(Không ghi chú kèm theo)'}</div>
               <div className="text-[10px] text-muted">Gửi {formatDateTimeVN(task.updateRequestedAt)}</div>
             </div>
@@ -188,7 +188,7 @@ export const EvidenceReviewModal: React.FC<EvidenceReviewModalProps> = ({
                 onClick={() => setIsRejecting(true)}
                 className="px-3.5 py-2 rounded-xl text-xs font-semibold text-danger hover:text-danger hover:bg-danger-bg border border-danger-bar/30 transition"
               >
-                Yêu cầu cập nhật 🔄
+                Yêu cầu cập nhật
               </button>
 
               <button
@@ -197,7 +197,7 @@ export const EvidenceReviewModal: React.FC<EvidenceReviewModalProps> = ({
                 className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30 transition active:scale-95 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4 text-fg" />
-                <span>Duyệt Hoàn Thành ✅</span>
+                <span>Duyệt Hoàn Thành</span>
               </button>
             </>
           ) : (

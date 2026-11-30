@@ -74,7 +74,7 @@ export const UpdateRequestFlowModal: React.FC<UpdateRequestFlowModalProps> = ({
         <div className="p-5 space-y-4">
           {isRespond && (
             <div className="p-3 bg-warning-bg border border-warning-bar/30 rounded-lg space-y-1">
-              <div className="text-warning font-bold text-xs">📥 Yêu cầu từ thành viên</div>
+              <div className="text-warning font-bold text-xs">Yêu cầu từ thành viên</div>
               <div className="text-fg-2">
                 {task.updateRequestNote || '(Không ghi chú kèm theo)'}
               </div>

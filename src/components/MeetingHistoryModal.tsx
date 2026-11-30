@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   Clock,
   X,
-  Sparkles,
+  ScrollText,
   Search,
   ChevronRight,
 } from 'lucide-react';
@@ -146,7 +146,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                           ? 'bg-primary-light text-primary border border-primary/30'
                           : 'bg-warning-bg text-warning border border-warning-bar/30'
                       }`}>
-                        {(m.department || 'Ban Chủ nhiệm') === 'Ban Chủ nhiệm' ? '🌐 Toàn CLB' : `🔒 Riêng ban ${m.department}`}
+                        {(m.department || 'Ban Chủ nhiệm') === 'Ban Chủ nhiệm' ? 'Toàn CLB' : `Riêng ban ${m.department}`}
                       </span>
                     </div>
 
@@ -168,7 +168,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
               }}
               className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-2 border border-dashed border-border text-xs font-semibold text-fg-2 hover:text-fg flex items-center justify-center gap-1.5 transition"
             >
-              <Sparkles className="w-3.5 h-3.5 text-warning" />
+              <ScrollText className="w-3.5 h-3.5 text-warning" />
               <span>Nhập BBH mới</span>
             </button>
           </div>
@@ -280,7 +280,7 @@ export const MeetingHistoryModal: React.FC<MeetingHistoryModalProps> = ({
                                 </td>
                                 <td className="p-2 font-semibold">
                                   {t.status === 'completed' ? (
-                                    <span className="text-emerald-700">✓ Đã xong</span>
+                                    <span className="text-emerald-700">Đã xong</span>
                                   ) : t.status === 'pending_approval' ? (
                                     <span className="text-amber-700">Chờ duyệt</span>
                                   ) : t.status === 'overdue' ? (

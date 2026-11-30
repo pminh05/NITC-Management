@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, RefreshCw, TrendingUp } from 'lucide-react';
 import { api } from '../api/client';
+import { DeptIcon, DEPARTMENTS } from './ui/DeptIcon';
 import { Meeting, Member, Task } from '../types';
 import { todayVN, addDays } from '../../shared/time';
 
@@ -34,14 +35,6 @@ interface KpiResponse {
     memberCount: number;
   }>;
 }
-
-const DEPT_EMOJI: Record<string, string> = {
-  'Học thuật': '💻',
-  'Truyền thông': '📢',
-  'Sự kiện': '📅',
-  'Đối ngoại': '🤝',
-  'Ban Chủ nhiệm': '👑',
-};
 
 const STATUS_COLORS = {
   in_progress: { label: 'Đang làm', color: '#2E90FA' },
@@ -242,7 +235,7 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
                   <div key={d.department}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-fg font-semibold">
-                        {DEPT_EMOJI[d.department] || '🏢'} Ban {d.department}
+                        <DeptIcon dept={d.department} className="mr-1.5 inline size-3.5 align-[-2px] text-muted" />Ban {d.department}
                         <span className="text-[10px] text-muted font-normal ml-1.5">{d.memberCount} TV</span>
                       </span>
                       <span className="text-[10px] text-muted">
@@ -272,12 +265,12 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
                 {top5.map((m, i) => (
                   <div key={m.memberId} className="flex items-center gap-2 p-2 rounded-lg bg-surface-2 border border-border">
                     <span className="w-6 text-center font-bold text-muted">
-                      {['🥇', '🥈', '🥉'][i] || i + 1}
+                      {i + 1}
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="text-fg font-semibold truncate">{m.name}</div>
                       <div className="text-[10px] text-muted">
-                        {DEPT_EMOJI[m.department] || ''} {m.department} · {m.completed}/{m.total} việc
+                        {m.department} · {m.completed}/{m.total} việc
                       </div>
                     </div>
                     <span className={`font-bold ${m.points > 0 ? 'text-success' : m.points < 0 ? 'text-danger' : 'text-muted'}`}>

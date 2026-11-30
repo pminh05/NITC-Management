@@ -177,14 +177,14 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           {/* Yêu cầu cập nhật đang chờ / feedback */}
           {task.updateRequestedAt && !task.updateFeedback && (
             <div className="p-2.5 rounded-lg bg-primary-light border border-primary/30">
-              <div className="text-primary font-bold text-xs mb-1">⏳ Yêu cầu cập nhật đang chờ phản hồi</div>
+              <div className="text-primary font-bold text-xs mb-1">Yêu cầu cập nhật đang chờ phản hồi</div>
               {task.updateRequestNote && <div className="text-fg-2">Ghi chú: {task.updateRequestNote}</div>}
               <div className="text-[10px] text-muted mt-1">Gửi {formatDateVN(task.updateRequestedAt)}</div>
             </div>
           )}
           {task.updateFeedback && (
             <div className="p-2.5 rounded-lg bg-warning-bg border border-warning-bar/30">
-              <div className="text-warning font-bold text-xs mb-1">🔄 Phản hồi yêu cầu cập nhật</div>
+              <div className="text-warning font-bold text-xs mb-1">Phản hồi yêu cầu cập nhật</div>
               <div className="text-fg-2">{task.updateFeedback}</div>
             </div>
           )}

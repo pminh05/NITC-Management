@@ -77,12 +77,12 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
 
   const quickNotes = isOverdue
     ? [
-        '🚨 Nhiệm vụ đã quá hạn, vui lòng nộp ngay hôm nay!',
-        '⚠️ Ban Chủ nhiệm cần báo cáo gấp, hãy hoàn thành sớm!',
+        'Nhiệm vụ đã quá hạn, vui lòng nộp ngay hôm nay!',
+        'Ban Chủ nhiệm cần báo cáo gấp, hãy hoàn thành sớm!',
       ]
     : [
-        '🔔 Nhắc nhẹ: Sắp đến hạn chót, bạn nhớ nộp bài đúng hạn nhé!',
-        '📎 Đừng quên đính kèm link Drive/Docs minh chứng khi nộp nhé!',
+        'Nhắc nhẹ: Sắp đến hạn chót, bạn nhớ nộp bài đúng hạn nhé!',
+        'Đừng quên đính kèm link Drive/Docs minh chứng khi nộp nhé!',
       ];
 
   const handleSend = async () => {
