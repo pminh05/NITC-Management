@@ -260,8 +260,8 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
             disabled={isSubmitting}
             className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white shadow-lg flex items-center gap-2 transition active:scale-95 cursor-pointer disabled:opacity-50 ${
               isOverdue
-                ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 shadow-red-600/20'
-                : 'bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-amber-500/20'
+                ? 'bg-danger hover:bg-red-700'
+                : 'bg-warning hover:bg-amber-700'
             }`}
           >
             {isSubmitting ? (

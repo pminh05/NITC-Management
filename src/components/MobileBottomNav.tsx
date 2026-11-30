@@ -218,7 +218,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                     setIsActionSheetOpen(false);
                     onOpenBBHParser();
                   }}
-                  className="w-full p-3.5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 hover:border-blue-300 flex items-center justify-between transition cursor-pointer text-left"
+                  className="w-full p-3.5 rounded-2xl bg-primary-light border border-primary/20 hover:border-primary/40 flex items-center justify-between transition cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/20 shrink-0">

@@ -130,23 +130,15 @@ const Kpi: React.FC<{
   alert?: boolean;
   footer: React.ReactNode;
 }> = ({ label, value, icon: Icon, tone, alert, footer }) => {
-  // Mỗi ô một màu: nền nhạt + viền + vạch màu bên trái, số và biểu tượng cùng tông
-  const t = {
-    danger: { card: 'bg-danger-bg border-danger-bar/30', bar: 'bg-danger-bar', text: 'text-danger' },
-    warning: { card: 'bg-warning-bg border-warning-bar/30', bar: 'bg-warning-bar', text: 'text-warning' },
-    info: { card: 'bg-info-bg border-info-bar/30', bar: 'bg-info-bar', text: 'text-info' },
-    success: { card: 'bg-success-bg border-success-bar/30', bar: 'bg-success-bar', text: 'text-success' },
-  }[tone];
+  // Một nền trung tính cho mọi ô; màu chỉ dùng cho con số cần chú ý (quá hạn, chờ duyệt) và thanh tiến độ
+  const accent = { danger: 'text-danger', warning: 'text-warning', info: 'text-fg', success: 'text-fg' }[tone];
   return (
-    <div className={`relative min-w-0 overflow-hidden rounded-2xl border p-4 ${t.card}`}>
-      <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${t.bar}`} />
+    <div className="min-w-0 rounded-2xl border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className={`truncate text-[13px] font-semibold ${t.text}`}>{label}</p>
-        <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface shadow-2xs ${t.text}`}>
-          <Icon className="size-4" />
-        </span>
+        <p className="truncate text-[13px] font-medium text-fg-2">{label}</p>
+        <Icon className="size-4 shrink-0 text-muted" strokeWidth={1.75} aria-hidden="true" />
       </div>
-      <p className={`mt-1 font-display text-[28px] font-bold leading-none tabular-nums ${alert || tone !== 'danger' ? t.text : 'text-fg'}`}>
+      <p className={`mt-2 font-display text-[28px] font-semibold leading-none tabular-nums ${alert ? accent : 'text-fg'}`}>
         {value}
       </p>
       <div className="mt-2 text-[12px] text-muted">{footer}</div>

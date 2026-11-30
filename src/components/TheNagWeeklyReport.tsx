@@ -318,7 +318,7 @@ Hệ thống NITC Command Center`;
                     {/* Progress bar */}
                     <div className="w-full bg-surface rounded-full h-2 overflow-hidden">
                       <div
-                        className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full rounded-full transition-all duration-500"
+                        className="bg-success-bar h-full rounded-full transition-all duration-500"
                         style={{ width: `${d.rate}%` }}
                       />
                     </div>
