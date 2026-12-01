@@ -136,7 +136,8 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({ isOpen, onClose,
     .sort((a, b) => a.deadline.localeCompare(b.deadline));
 
   // Top 5 thành viên theo điểm
-  const top5 = (kpi?.members || []).slice(0, 5);
+  // Top đóng góp: chỉ người đã được giao việc (người chưa có việc nào không có gì để xếp hạng)
+  const top5 = (kpi?.members || []).filter((m) => m.total > 0).slice(0, 5);
 
   const statCards = [
     { label: 'Tổng công việc', value: totalTasks, sub: `${meetings.length} kỳ họp đã lưu`, color: 'text-primary' },

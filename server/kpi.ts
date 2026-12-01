@@ -66,7 +66,7 @@ function doneDateOf(t: ScoredTask): string {
 }
 
 /** Điểm 1 công việc cho 1 người dựa trên trạng thái + ngày nộp/hạn */
-function scoreTaskFor(t: ScoredTask, rules: typeof KPI_RULES): number {
+function scoreTaskFor(t: ScoredTask, rules: typeof KPI_RULES, today: string): number {
   const { deadline, status } = t;
   if (status === 'completed') {
     return doneDateOf(t) <= deadline ? rules.completedOnTime : rules.completedLate;
@@ -74,9 +74,102 @@ function scoreTaskFor(t: ScoredTask, rules: typeof KPI_RULES): number {
   if (status === 'pending_approval') {
     return doneDateOf(t) <= deadline ? rules.submittedPending : 0;
   }
-  const today = todayVN();
   if (deadline < today) return rules.overdueUnfinished;
   return 0;
+}
+
+type KpiMember = { id: string; name: string; role: string; department: string };
+type KpiTask = ScoredTask & { department: string; assigneeId: string; assigneeIds: string };
+
+/**
+ * Tính KPI từ danh bạ và công việc (hàm thuần, không đọc CSDL).
+ * - Thành viên: mỗi việc tính cho từng người phụ trách (việc nhóm: mỗi người đều được tính).
+ * - Ban: theo ban của CÔNG VIỆC, mỗi việc đếm một lần — khớp số việc ở Bảng việc. Điểm ban = tổng điểm các việc của ban.
+ * - Xếp hạng: người đã có việc đứng trước người chưa được giao việc nào, rồi điểm giảm dần, số việc xong giảm dần.
+ */
+export function buildKpi(
+  members: KpiMember[],
+  tasks: KpiTask[],
+  rules: typeof KPI_RULES,
+  today: string
+): { members: MemberKpiRow[]; departments: DeptKpiRow[] } {
+  const rows = new Map<string, MemberKpiRow>();
+  for (const m of members) {
+    rows.set(m.id, {
+      memberId: m.id,
+      name: m.name,
+      role: m.role,
+      department: m.department,
+      total: 0,
+      completed: 0,
+      onTime: 0,
+      late: 0,
+      pending: 0,
+      overdue: 0,
+      inProgress: 0,
+      points: 0,
+      completionRate: 0,
+    });
+  }
+
+  // Ban: khởi tạo từ danh bạ (số thành viên), việc của ban chưa có thành viên vẫn được tính
+  const deptMap = new Map<string, DeptKpiRow>();
+  const deptOf = (name: string) => {
+    let d = deptMap.get(name);
+    if (!d) {
+      d = { department: name, total: 0, completed: 0, overdue: 0, points: 0, completionRate: 0, memberCount: 0 };
+      deptMap.set(name, d);
+    }
+    return d;
+  };
+  for (const m of members) deptOf(m.department).memberCount += 1;
+
+  for (const t of tasks) {
+    const points = scoreTaskFor(t, rules, today);
+    const isOverdue = t.status !== 'completed' && t.status !== 'pending_approval' && t.deadline < today;
+
+    const d = deptOf(t.department);
+    d.total += 1;
+    d.points += points;
+    if (t.status === 'completed') d.completed += 1;
+    else if (isOverdue) d.overdue += 1;
+
+    for (const id of taskAssigneeIds(t)) {
+      const row = rows.get(id);
+      if (!row) continue;
+      row.total += 1;
+      row.points += points;
+      if (t.status === 'completed') {
+        row.completed += 1;
+        if (doneDateOf(t) <= t.deadline) row.onTime += 1;
+        else row.late += 1;
+      } else if (t.status === 'pending_approval') {
+        row.pending += 1;
+      } else if (isOverdue) {
+        row.overdue += 1;
+      } else {
+        row.inProgress += 1;
+      }
+    }
+  }
+
+  const memberRows = [...rows.values()].map((r) => ({
+    ...r,
+    completionRate: r.total > 0 ? Math.round((r.completed / r.total) * 100) : 0,
+  }));
+  memberRows.sort(
+    (a, b) =>
+      Number(b.total > 0) - Number(a.total > 0) ||
+      b.points - a.points ||
+      b.completed - a.completed ||
+      a.name.localeCompare(b.name, 'vi')
+  );
+
+  const departments = [...deptMap.values()]
+    .map((d) => ({ ...d, completionRate: d.total > 0 ? Math.round((d.completed / d.total) * 100) : 0 }))
+    .sort((a, b) => b.points - a.points || b.completionRate - a.completionRate);
+
+  return { members: memberRows, departments };
 }
 
 /** Tính KPI toàn CLB; người không phải Ban lãnh đạo chỉ thấy ban mình */
@@ -102,84 +195,13 @@ export async function computeKpi(me: AuthMember): Promise<{
     prisma.task.findMany({ where: { term: { isActive: true } } }),
   ]);
 
-  const rows = new Map<string, MemberKpiRow>();
-  for (const m of members) {
-    rows.set(m.id, {
-      memberId: m.id,
-      name: m.name,
-      role: m.role,
-      department: m.department,
-      total: 0,
-      completed: 0,
-      onTime: 0,
-      late: 0,
-      pending: 0,
-      overdue: 0,
-      inProgress: 0,
-      points: 0,
-      completionRate: 0,
-    });
-  }
-
-  for (const t of tasks) {
-    const points = scoreTaskFor(t, rules);
-    for (const id of taskAssigneeIds(t)) {
-      const row = rows.get(id);
-      if (!row) continue;
-      row.total += 1;
-      row.points += points;
-      if (t.status === 'completed') {
-        row.completed += 1;
-        if (doneDateOf(t) <= t.deadline) row.onTime += 1;
-        else row.late += 1;
-      } else if (t.status === 'pending_approval') {
-        row.pending += 1;
-      } else if (t.deadline < todayVN()) {
-        row.overdue += 1;
-      } else {
-        row.inProgress += 1;
-      }
-    }
-  }
-
-  const allMemberRows = [...rows.values()].map((r) => ({
-    ...r,
-    completionRate: r.total > 0 ? Math.round((r.completed / r.total) * 100) : 0,
-  }));
+  const all = buildKpi(members, tasks, rules, todayVN());
 
   // Phân quyền: không phải Ban lãnh đạo -> chỉ ban mình (vẫn giữ dòng của chính mình)
-  const visibleMembers = isLeadership(me)
-    ? allMemberRows
-    : allMemberRows.filter((r) => r.department === me.department || r.memberId === me.id);
-
-  // Tổng hợp theo ban (từ dữ liệu toàn CLB để lãnh đạo nhìn đúng; thành viên chỉ thấy ban mình)
-  const deptMap = new Map<string, DeptKpiRow>();
-  for (const r of allMemberRows) {
-    const d = deptMap.get(r.department) || {
-      department: r.department,
-      total: 0,
-      completed: 0,
-      overdue: 0,
-      points: 0,
-      completionRate: 0,
-      memberCount: 0,
-    };
-    d.total += r.total;
-    d.completed += r.completed;
-    d.overdue += r.overdue;
-    d.points += r.points;
-    d.memberCount += 1;
-    deptMap.set(r.department, d);
-  }
-  const allDepts = [...deptMap.values()].map((d) => ({
-    ...d,
-    completionRate: d.total > 0 ? Math.round((d.completed / d.total) * 100) : 0,
-  }));
-  const visibleDepts = isLeadership(me) ? allDepts : allDepts.filter((d) => d.department === me.department);
-
-  // Sắp xếp: điểm giảm dần
-  visibleMembers.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, 'vi'));
-  visibleDepts.sort((a, b) => b.points - a.points);
-
-  return { rules, members: visibleMembers, departments: visibleDepts };
+  const leader = isLeadership(me);
+  return {
+    rules,
+    members: leader ? all.members : all.members.filter((r) => r.department === me.department || r.memberId === me.id),
+    departments: leader ? all.departments : all.departments.filter((d) => d.department === me.department),
+  };
 }
