@@ -15,15 +15,8 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { Pagination, usePagination } from './ui/Pagination';
 import { Doc, Member, Term } from '../types';
-
-const DEPT_EMOJI: Record<string, string> = {
-  'Học thuật': '💻',
-  'Truyền thông': '📢',
-  'Sự kiện': '📅',
-  'Đối ngoại': '🤝',
-  'Ban Chủ nhiệm': '🌐', // = TÀI LIỆU CHUNG
-};
 
 const TYPE_META: Record<string, { icon: React.ReactNode; label: string }> = {
   drive: { icon: <FolderOpen className="w-4 h-4" />, label: 'Thư mục Drive' },
@@ -164,12 +157,13 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
 
   const pinnedDocs = visibleDocs.filter((d) => d.pinned);
   const normalDocs = visibleDocs.filter((d) => !d.pinned);
+  const docPager = usePagination(normalDocs, { pageSizes: [15, 30, 60], storageKey: 'docs', resetKey: `${termFilter}|${deptFilter}|${searchQuery}` });
   const activeTerm = terms.find((t) => t.isActive);
 
   if (!isOpen) return null;
 
   const deptLabel = (dept: string) =>
-    dept === 'Ban Chủ nhiệm' ? '🌐 Tài liệu chung' : `${DEPT_EMOJI[dept] || ''} Ban ${dept}`;
+    dept === 'Ban Chủ nhiệm' ? 'Tài liệu chung' : `Ban ${dept}`;
 
   const renderRow = (d: DocRow) => {
     const canEditThis = isLeadership || (isDeptHead && d.department === authMember.department);
@@ -189,7 +183,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
             {d.name}
             <ExternalLink className="w-3 h-3 text-muted shrink-0" />
           </a>
-          <div className="text-[10px] text-muted flex items-center gap-2 mt-0.5">
+          <div className="text-xs text-muted flex items-center gap-2 mt-0.5">
             <span className={`px-1.5 py-0.5 rounded font-semibold ${
               d.department === 'Ban Chủ nhiệm'
                 ? 'bg-primary-light text-primary'
@@ -207,7 +201,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
             href={d.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-2 py-1 rounded bg-primary-light text-primary hover:bg-primary-light text-[10px] font-bold transition cursor-pointer"
+            className="px-2 py-1 rounded bg-primary-light text-primary hover:bg-primary-light text-xs font-bold transition cursor-pointer"
           >
             Mở
           </a>
@@ -266,12 +260,12 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
               className="px-2.5 py-1.5 bg-surface border border-border rounded-lg text-fg focus:outline-none focus:border-sky-500 cursor-pointer"
               title="Xem theo nhiệm kỳ"
             >
-              <option value="active">⭐ Nhiệm kỳ hiện hành{activeTerm ? `: ${activeTerm.name}` : ''}</option>
+              <option value="active">Nhiệm kỳ hiện hành{activeTerm ? `: ${activeTerm.name}` : ''}</option>
               <option value="all">Tất cả nhiệm kỳ</option>
               {terms
                 .filter((t) => !t.isActive)
                 .map((t) => (
-                  <option key={t.id} value={t.id}>📦 {t.name}</option>
+                  <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
             </select>
 
@@ -282,9 +276,9 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
               title="Lọc theo nơi lưu trữ"
             >
               <option value="all">Tất cả nơi lưu</option>
-              <option value="Ban Chủ nhiệm">🌐 Tài liệu chung</option>
+              <option value="Ban Chủ nhiệm">Tài liệu chung</option>
               {DEPARTMENTS.map((d) => (
-                <option key={d} value={d}>{DEPT_EMOJI[d]} Riêng ban {d}</option>
+                <option key={d} value={d}>Riêng ban {d}</option>
               ))}
             </select>
 
@@ -329,7 +323,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
                   value={fUrl}
                   onChange={(e) => setFUrl(e.target.value)}
                   placeholder="https://drive.google.com/..."
-                  className="w-full px-3 py-1.5 bg-surface border border-border rounded-lg text-fg font-mono text-[11px] focus:outline-none focus:border-sky-500"
+                  className="w-full px-3 py-1.5 bg-surface border border-border rounded-lg text-fg font-mono text-xs focus:outline-none focus:border-sky-500"
                   required
                 />
               </div>
@@ -364,9 +358,9 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
                   disabled={isDeptHead && !isLeadership}
                   className="w-full px-3 py-1.5 bg-surface border border-border rounded-lg text-fg focus:outline-none focus:border-sky-500 disabled:opacity-60"
                 >
-                  {isLeadership && <option value="Ban Chủ nhiệm">🌐 Tài liệu chung (toàn CLB)</option>}
+                  {isLeadership && <option value="Ban Chủ nhiệm">Tài liệu chung (toàn CLB)</option>}
                   {DEPARTMENTS.map((d) => (
-                    <option key={d} value={d}>{DEPT_EMOJI[d]} Riêng ban {d}</option>
+                    <option key={d} value={d}>Riêng ban {d}</option>
                   ))}
                 </select>
               </div>
@@ -393,7 +387,7 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
         <div className="flex-1 overflow-y-auto p-4">
           {pinnedDocs.length > 0 && (
             <>
-              <div className="text-[10px] font-bold text-warning uppercase tracking-wider mb-2 flex items-center gap-1">
+              <div className="text-xs font-bold text-warning mb-2 flex items-center gap-1">
                 <Pin className="w-3 h-3 rotate-45" /> Được ghim
               </div>
               <div className="border border-border rounded-xl overflow-hidden mb-4">
@@ -402,13 +396,14 @@ export const DocsModal: React.FC<DocsModalProps> = ({ isOpen, onClose, terms, au
             </>
           )}
           <div className="border border-border rounded-xl overflow-hidden">
-            {normalDocs.map(renderRow)}
+            {docPager.pageItems.map(renderRow)}
             {normalDocs.length === 0 && pinnedDocs.length === 0 && (
               <div className="p-10 text-center text-muted">
-                Kho trống trong phạm vi này. Thêm link Drive/Docs của CLB để mọi người cùng truy cập!
+                Kho trống trong phạm vi này. Thêm link Drive/Docs của CLB để mọi người cùng truy cập
               </div>
             )}
           </div>
+          <Pagination className="pt-3" unit="tài liệu" {...docPager} onPageChange={docPager.setPage} onPageSizeChange={docPager.setPageSize} />
         </div>
 
         {/* Footer */}

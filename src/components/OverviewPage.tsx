@@ -9,7 +9,7 @@ import {
   BellRing,
   CheckCheck,
   Plus,
-  Sparkles,
+  ScrollText,
   LucideIcon,
 } from 'lucide-react';
 import { Member, Task } from '../types';
@@ -62,16 +62,6 @@ function evidenceLabel(t: Task): { icon: LucideIcon; text: string } | null {
   }
   if (hasReport) return { icon: FileText, text: 'Báo cáo' };
   return null;
-}
-
-function greetingNow(): string {
-  const hour = Number(
-    new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
-  );
-  if (hour < 11) return 'Chào buổi sáng';
-  if (hour < 13) return 'Chào buổi trưa';
-  if (hour < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
 }
 
 function dateLabelNow(): string {
@@ -217,8 +207,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
   const header = (
     <section className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="font-display text-[24px] font-bold leading-tight tracking-[-0.4px] text-fg sm:text-[28px]">
-          {greetingNow()}, {firstName}
+        <h1 className="font-display text-[24px] font-semibold leading-tight tracking-[-0.2px] text-fg sm:text-[28px]">
+          Tổng quan
         </h1>
         <p className="mt-1 text-[14px] text-muted">
           {dateLabelNow()} · {scope}
@@ -281,7 +271,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   onClick={onOpenParser}
                   className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-border-strong bg-surface px-3.5 text-[14px] font-medium text-fg-2 hover:bg-surface-2 cursor-pointer"
                 >
-                  <Sparkles className="size-4" />
+                  <ScrollText className="size-4" />
                   Nhập biên bản AI
                 </button>
               )}
@@ -362,8 +352,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {d.queue.length === 0 ? (
               <p className="px-5 py-10 text-center text-[14px] text-muted">Không có minh chứng nào chờ bạn duyệt.</p>
             ) : (
-              <ul className="divide-y divide-border">
-                {d.queue.slice(0, 6).map((t) => {
+              <ul className="max-h-[428px] divide-y divide-border overflow-y-auto overscroll-contain" aria-label="Việc chờ duyệt">
+                {d.queue.map((t) => {
                   const wait = Math.max(0, diffDays(submittedDay(t), today));
                   const ev = evidenceLabel(t);
                   return (
@@ -420,8 +410,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {d.upcoming.length === 0 ? (
               <p className="px-5 py-8 text-center text-[14px] text-muted">Không có việc nào đến hạn trong 7 ngày tới.</p>
             ) : (
-              <ul className="divide-y divide-border">
-                {d.upcoming.slice(0, 5).map((t) => {
+              <ul className="max-h-[300px] divide-y divide-border overflow-y-auto overscroll-contain" aria-label="Việc đến hạn 7 ngày tới">
+                {d.upcoming.map((t) => {
                   const left = diffDays(today, t.deadline.slice(0, 10));
                   const [, mm, dd] = t.deadline.slice(0, 10).split('-');
                   return (
@@ -436,7 +426,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                             left === 0 ? 'bg-warning-bg text-warning' : 'bg-surface-2 text-fg-2'
                           }`}
                         >
-                          <span className="text-[11px] font-medium leading-none">T{Number(mm)}</span>
+                          <span className="text-xs font-medium leading-none">T{Number(mm)}</span>
                           <span className="font-display text-[16px] font-bold leading-tight">{dd}</span>
                         </span>
                         <span className="min-w-0">
@@ -463,8 +453,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {d.overdue.length === 0 ? (
               <p className="px-5 py-8 text-center text-[14px] text-muted">Không có việc quá hạn.</p>
             ) : (
-              <ul className="divide-y divide-border">
-                {d.overdue.slice(0, 4).map((t) => {
+              <ul className="max-h-[260px] divide-y divide-border overflow-y-auto overscroll-contain" aria-label="Việc quá hạn">
+                {d.overdue.map((t) => {
                   const late = diffDays(t.deadline.slice(0, 10), today);
                   return (
                     <li key={t.id} className="flex items-center gap-3 px-5 py-3">

@@ -151,7 +151,7 @@ export const EvidenceSubmitModal: React.FC<EvidenceSubmitModalProps> = ({
                   <FileCheck className="w-3.5 h-3.5 text-primary" />
                   <span>Nội dung báo cáo ngắn (Quy tắc 2 câu):</span>
                 </label>
-                <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                   sentenceCount >= 2
                     ? 'bg-success-bg text-success border border-success-bar/30'
                     : 'bg-warning-bg text-warning border border-warning-bar/30'
@@ -170,14 +170,14 @@ export const EvidenceSubmitModal: React.FC<EvidenceSubmitModalProps> = ({
 
               {/* Fast Templates */}
               <div>
-                <span className="text-muted text-[11px] block mb-1">Mẫu nhanh:</span>
+                <span className="text-muted text-xs block mb-1">Mẫu nhanh:</span>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() =>
                       applyTemplate('Đã gặp Thầy Cố vấn sáng nay và trình kế hoạch. Thầy đã ký duyệt kinh phí và đồng ý hỗ trợ hội trường.')
                     }
-                    className="px-2 py-1 rounded bg-surface-2 hover:bg-[#F2F4F7] text-[11px] text-fg-2 border border-border transition"
+                    className="px-2 py-1 rounded bg-surface-2 hover:bg-[#F2F4F7] text-xs text-fg-2 border border-border transition"
                   >
                     Mẫu "Gặp Thầy/BQL"
                   </button>
@@ -186,7 +186,7 @@ export const EvidenceSubmitModal: React.FC<EvidenceSubmitModalProps> = ({
                     onClick={() =>
                       applyTemplate('Đã liên hệ trực tiếp đại diện 3 doanh nghiệp qua email và điện thoại. Hai đơn vị đã đồng ý tài trợ gói Bạc, đang chờ gửi hợp đồng.')
                     }
-                    className="px-2 py-1 rounded bg-surface-2 hover:bg-[#F2F4F7] text-[11px] text-fg-2 border border-border transition"
+                    className="px-2 py-1 rounded bg-surface-2 hover:bg-[#F2F4F7] text-xs text-fg-2 border border-border transition"
                   >
                     Mẫu "Liên hệ Đối tác"
                   </button>
@@ -195,7 +195,7 @@ export const EvidenceSubmitModal: React.FC<EvidenceSubmitModalProps> = ({
                     onClick={() =>
                       applyTemplate('Đã mua đầy đủ văn phòng phẩm và thẻ ban tổ chức theo đúng dự toán. Hóa đơn và chứng từ đã gửi cho Trưởng ban Tài chính.')
                     }
-                    className="px-2 py-1 rounded bg-surface-2 hover:bg-[#F2F4F7] text-[11px] text-fg-2 border border-border transition"
+                    className="px-2 py-1 rounded bg-surface-2 hover:bg-[#F2F4F7] text-xs text-fg-2 border border-border transition"
                   >
                     Mẫu "Mua đồ/Hậu cần"
                   </button>

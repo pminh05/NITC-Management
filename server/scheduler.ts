@@ -54,7 +54,7 @@ export async function scanDeadlines(): Promise<{ tomorrow: number; today: number
         await notify({
           memberId,
           type: 'deadline_today',
-          title: '🔥 Hạn chót hôm nay',
+          title: 'Hạn chót hôm nay',
           body: `"${task.title}" đến hạn hôm nay. Nộp minh chứng trước khi hết ngày!`,
           taskId: task.id,
           dedupeKey: `deadline_today:${task.id}:${memberId}:${today}`,
@@ -73,7 +73,7 @@ export async function scanDeadlines(): Promise<{ tomorrow: number; today: number
         await notify({
           memberId,
           type: 'overdue',
-          title: `🚨 Quá hạn ${daysOverdue} ngày`,
+          title: `Quá hạn ${daysOverdue} ngày`,
           body: `"${task.title}" đã trễ hạn từ ${task.deadline} (ban ${task.department}). Cần nộp minh chứng hoặc báo Chủ nhiệm gia hạn.`,
           taskId: task.id,
           dedupeKey: `overdue:${task.id}:${memberId}:${today}`,
@@ -82,7 +82,7 @@ export async function scanDeadlines(): Promise<{ tomorrow: number; today: number
       // Ban lãnh đạo nhận cảnh báo tổng (không theo từng người làm)
       await notifyLeadership({
         type: 'overdue',
-        title: `🚨 Việc quá hạn tại ban ${task.department}`,
+        title: `Việc quá hạn tại ban ${task.department}`,
         body: `"${task.title}" — giao cho ${task.assigneeName} — đã trễ ${daysOverdue} ngày (hạn ${task.deadline}).`,
         taskId: task.id,
         dedupeKey: `overdue_leader:${task.id}:${today}`,
@@ -146,7 +146,7 @@ export async function weeklyReport(): Promise<void> {
 
   await notifyLeadership({
     type: 'weekly_summary',
-    title: '📊 Báo cáo tuần — tiến độ toàn CLB',
+    title: 'Báo cáo tuần — tiến độ toàn CLB',
     body: `Tổng kết tuần (tổng cộng ${totalOverdue} việc quá hạn):\n${lines}\n\nXem chi tiết trong mục Nhắc việc.`,
     dedupeKey: `weekly_summary:${todayVN()}`,
   });

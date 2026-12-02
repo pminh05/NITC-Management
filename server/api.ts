@@ -523,7 +523,7 @@ apiRouter.post('/tasks', requireCan(canCreateTask, ONLY_MANAGERS), async (req: R
   });
   await notifyAssignees(task, {
     type: 'task_assigned',
-    title: ids.length > 1 ? '📌 Công việc nhóm — bạn được giao cùng' : '📌 Bạn được giao việc mới',
+    title: ids.length > 1 ? 'Công việc nhóm — bạn được giao cùng' : 'Bạn được giao việc mới',
     body: `"${task.title}" — hạn chót ${task.deadline}${ids.length > 1 ? ` (cùng ${ids.length - 1} người khác)` : ''}. Xem chi tiết trong Bảng điều hành.`,
     dedupeKey: `task_assigned:${task.id}`,
   });
@@ -576,7 +576,7 @@ apiRouter.put('/tasks/:id', requireAuth, async (req: Request, res: Response) => 
     // Khóa chống trùng theo từng lần nộp: nộp lại sau khi bị trả vẫn báo cho người duyệt
     await notifyReviewers(task, {
       type: 'evidence_submitted',
-      title: '📥 Minh chứng chờ duyệt',
+      title: 'Minh chứng chờ duyệt',
       body: `${me.name} đã nộp minh chứng cho "${task.title}". Vào Bảng điều hành để nghiệm thu.`,
       dedupeKey: `evidence_submitted:${task.id}:${now.getTime()}`,
     }, me.id);
@@ -602,7 +602,7 @@ apiRouter.put('/tasks/:id', requireAuth, async (req: Request, res: Response) => 
     });
     await notifyAssignees(task, {
       type: 'evidence_approved',
-      title: '✅ Việc đã được nghiệm thu',
+      title: 'Việc đã được nghiệm thu',
       body: `"${task.title}" đã hoàn thành — ${me.name} duyệt. ${input.note || ''}`.trim(),
       dedupeKey: `approved:${task.id}:${now.getTime()}`,
     });
@@ -625,7 +625,7 @@ apiRouter.put('/tasks/:id', requireAuth, async (req: Request, res: Response) => 
     });
     await notifyAssignees(task, {
       type: 'evidence_rejected',
-      title: '↩️ Minh chứng bị trả lại',
+      title: 'Minh chứng bị trả lại',
       body: `"${task.title}" cần làm lại. Lý do: ${reason}`,
       dedupeKey: `rejected:${task.id}:${now.getTime()}`,
     });
@@ -666,7 +666,7 @@ apiRouter.put('/tasks/:id', requireAuth, async (req: Request, res: Response) => 
     // Thông báo cho những người có quyền duyệt: Ban lãnh đạo + Trưởng/Phó ban của ban đó
     await notifyReviewers(updated, {
       type: 'update_request',
-      title: '🔄 Yêu cầu cập nhật minh chứng',
+      title: 'Yêu cầu cập nhật minh chứng',
       body: `${me.name} muốn cập nhật minh chứng cho "${updated.title}".${note ? ` Ghi chú: ${note}` : ''}`,
       dedupeKey: `update_req:${id}:${Date.parse(updated.updateRequestedAt)}`,
     }, me.id);
@@ -692,7 +692,7 @@ apiRouter.put('/tasks/:id', requireAuth, async (req: Request, res: Response) => 
     });
     await notifyAssignees(task, {
       type: 'update_request',
-      title: decision === 'approve' ? '✅ Được phép cập nhật minh chứng' : '❌ Yêu cầu cập nhật không được duyệt',
+      title: decision === 'approve' ? 'Được phép cập nhật minh chứng' : 'Yêu cầu cập nhật không được duyệt',
       body: `"${task.title}" — Phản hồi: ${feedback}${decision === 'approve' ? ' Bạn có thể chỉnh sửa và nộp lại minh chứng.' : ' Minh chứng hiện tại được giữ nguyên.'}`,
       dedupeKey: `update_res:${task.id}:${now.getTime()}`,
     });
@@ -759,7 +759,7 @@ apiRouter.put('/tasks/:id', requireAuth, async (req: Request, res: Response) => 
     if (added.length > 0) {
       await notifyAssignees(updated, {
         type: 'task_assigned',
-        title: '📌 Bạn được giao việc mới',
+        title: 'Bạn được giao việc mới',
         body: `"${updated.title}" — hạn chót ${updated.deadline}. Xem chi tiết trong Bảng điều hành.`,
         // Kèm mốc thời gian: người từng bị gỡ khỏi việc rồi được thêm lại vẫn nhận thông báo mới
         dedupeKey: `task_assigned:${task.id}:${now.getTime()}`,
@@ -768,7 +768,7 @@ apiRouter.put('/tasks/:id', requireAuth, async (req: Request, res: Response) => 
     if (deadlineChanged && updated.status !== 'completed') {
       await notifyAssignees(updated, {
         type: 'task_assigned',
-        title: '🗓️ Hạn chót đã thay đổi',
+        title: 'Hạn chót đã thay đổi',
         body: `"${updated.title}": hạn chót đổi từ ${task.deadline} sang ${updated.deadline} (${me.name} cập nhật).`,
         dedupeKey: `deadline_changed:${task.id}:${now.getTime()}`,
       }, newIds.filter((x) => !added.includes(x)));
@@ -811,7 +811,7 @@ apiRouter.post('/tasks/:id/remind', requireAuth, async (req: Request, res: Respo
   const memberIds = taskAssigneeIds(task);
   const now = new Date();
   const isOverdue = effectiveStatus(task) === 'overdue';
-  const prefix = isOverdue ? '🚨 [KHẨN] Nhắc nộp minh chứng quá hạn' : '🔔 Nhắc nộp minh chứng công việc';
+  const prefix = isOverdue ? 'Nhắc nộp minh chứng quá hạn' : 'Nhắc nộp minh chứng công việc';
   const customNoteStr = typeof note === 'string' && note.trim() ? ` Lời nhắn: "${note.trim()}".` : '';
 
   await notifyAssignees(task, {
@@ -948,14 +948,14 @@ apiRouter.post('/meetings/publish', requireCan(canPublishMeeting, ONLY_MANAGERS)
     return { meeting: serializeMeeting(m), tasks: newTasks };
   });
 
-  // --- Sau khi commit: gửi thông báo (ngoài transaction, tránh deadlock SQLite) ---
+  // --- Sau khi commit: gửi thông báo (ngoài transaction, tránh giữ khóa CSDL lâu) ---
   for (const t of created.tasks) {
     const memberIds = t.assigneeIds?.length ? t.assigneeIds : [t.assigneeId];
     for (const memberId of memberIds) {
       await notify({
         memberId,
         type: 'task_assigned',
-        title: memberIds.length > 1 ? '📌 Công việc nhóm — bạn được giao cùng' : '📌 Bạn được giao việc mới từ biên bản họp',
+        title: memberIds.length > 1 ? 'Công việc nhóm — bạn được giao cùng' : 'Bạn được giao việc mới từ biên bản họp',
         body: `"${t.title}" — hạn chót ${t.deadline} (nguồn: "${created.meeting.title}").`,
         taskId: t.id,
         dedupeKey: `task_assigned:${t.id}:${memberId}`,
@@ -964,7 +964,7 @@ apiRouter.post('/meetings/publish', requireCan(canPublishMeeting, ONLY_MANAGERS)
   }
   await notifyLeadership({
     type: 'task_assigned',
-    title: '✅ Đã ban hành kỳ họp mới',
+    title: 'Đã ban hành kỳ họp mới',
     body: `"${created.meeting.title}" (${created.meeting.department}): ${created.tasks.length} việc đã lên bảng điều hành.`,
     dedupeKey: `published:${created.meeting.id}`,
   });

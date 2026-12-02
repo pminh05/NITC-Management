@@ -77,12 +77,12 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
 
   const quickNotes = isOverdue
     ? [
-        '🚨 Nhiệm vụ đã quá hạn, vui lòng nộp ngay hôm nay!',
-        '⚠️ Ban Chủ nhiệm cần báo cáo gấp, hãy hoàn thành sớm!',
+        'Nhiệm vụ đã quá hạn, vui lòng nộp ngay hôm nay',
+        'Ban Chủ nhiệm cần báo cáo gấp, hãy hoàn thành sớm',
       ]
     : [
-        '🔔 Nhắc nhẹ: Sắp đến hạn chót, bạn nhớ nộp bài đúng hạn nhé!',
-        '📎 Đừng quên đính kèm link Drive/Docs minh chứng khi nộp nhé!',
+        'Nhắc nhẹ: Sắp đến hạn chót, bạn nhớ nộp bài đúng hạn nhé',
+        'Đừng quên đính kèm link Drive/Docs minh chứng khi nộp nhé',
       ];
 
   const handleSend = async () => {
@@ -116,7 +116,7 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
               <h3 className="text-base font-bold text-fg tracking-tight flex items-center gap-2">
                 Xác nhận nhắc nộp minh chứng
                 {isOverdue && (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-danger-bg text-danger font-bold border border-danger-bar/30">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-danger-bg text-danger font-bold border border-danger-bar/30">
                     Quá hạn
                   </span>
                 )}
@@ -145,12 +145,12 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
               <span className="font-bold text-sm text-fg leading-snug">
                 {task.title}
               </span>
-              <span className="shrink-0 px-2 py-0.5 rounded-md font-semibold text-[10px] bg-info-bg text-info border border-info-bar/30">
+              <span className="shrink-0 px-2 py-0.5 rounded-md font-semibold text-xs bg-info-bg text-info border border-info-bar/30">
                 Ban {task.department}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-muted text-[11px] pt-0.5">
+            <div className="flex flex-wrap items-center gap-3 text-muted text-xs pt-0.5">
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-info" />
                 <span>
@@ -169,12 +169,12 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
                 {task.verificationType === 'report_required' ? (
                   <>
                     <FileCheck className="w-3.5 h-3.5 text-primary" />
-                    <span>Cần Báo cáo</span>
+                    <span>Cần báo cáo</span>
                   </>
                 ) : (
                   <>
                     <LinkIcon className="w-3.5 h-3.5 text-info" />
-                    <span>Cần Link</span>
+                    <span>Cần link</span>
                   </>
                 )}
               </div>
@@ -188,7 +188,7 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
                 <Users className="w-3.5 h-3.5 text-info" />
                 <span>Thành viên sẽ nhận được thông báo ({targetMembers.length}):</span>
               </span>
-              <span className="text-[10px] text-muted font-normal">
+              <span className="text-xs text-muted font-normal">
                 (Tất cả người làm việc này)
               </span>
             </label>
@@ -199,7 +199,7 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-2 border border-border text-fg font-medium text-xs"
                 >
                   <span className="font-bold text-fg">{m.name}</span>
-                  <span className="text-[10px] text-muted">({m.role})</span>
+                  <span className="text-xs text-muted">({m.role})</span>
                 </div>
               ))}
             </div>
@@ -209,7 +209,7 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
           <div>
             <label className="block font-bold text-fg-2 mb-1.5 flex items-center justify-between">
               <span>Lời nhắn đôn đốc (Tùy chọn):</span>
-              <span className="text-[10px] text-muted font-normal">Sẽ gửi kèm trong thông báo</span>
+              <span className="text-xs text-muted font-normal">Sẽ gửi kèm trong thông báo</span>
             </label>
             <textarea
               value={note}
@@ -226,7 +226,7 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => setNote(q)}
-                  className="px-2 py-0.5 rounded-md text-[10px] bg-surface-2 hover:bg-[#F2F4F7] text-fg-2 hover:text-fg border border-border transition cursor-pointer"
+                  className="px-2 py-0.5 rounded-md text-xs bg-surface-2 hover:bg-[#F2F4F7] text-fg-2 hover:text-fg border border-border transition cursor-pointer"
                 >
                   {q}
                 </button>
@@ -235,7 +235,7 @@ export const RemindConfirmModal: React.FC<RemindConfirmModalProps> = ({
           </div>
 
           {/* Cảnh báo ghi nhận */}
-          <div className="p-2.5 rounded-xl bg-warning-bg border border-warning-bar/30 flex items-start gap-2 text-amber-300/90 text-[11px] leading-relaxed">
+          <div className="p-2.5 rounded-xl bg-warning-bg border border-warning-bar/30 flex items-start gap-2 text-amber-300/90 text-xs leading-relaxed">
             <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
             <span>
               Thông báo nhắc nhở sẽ xuất hiện ngay trong chuông thông báo của các thành viên trên và được ghi vào hệ thống đôn đốc.

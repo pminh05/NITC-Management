@@ -18,7 +18,7 @@ import {
   FileText,
   Users,
   Columns,
-  Sparkles,
+  ScrollText,
 } from 'lucide-react';
 import { Department, ExtractedDraftTask, Meeting, Member } from '../types';
 import { AssigneeMultiSelect } from './AssigneeMultiSelect';
@@ -38,6 +38,22 @@ interface PresidentialFilterModalProps {
     finalTasks: ExtractedDraftTask[]
   ) => void;
 }
+
+// Màu theo ban: vạch trái của thẻ việc và ô số thứ tự (khớp màu nhãn ban ở Lịch, Bảng việc)
+const DEPT_ACCENT: Record<string, string> = {
+  'Học thuật': 'border-l-sky-500',
+  'Truyền thông': 'border-l-violet-500',
+  'Sự kiện': 'border-l-emerald-500',
+  'Đối ngoại': 'border-l-blue-600',
+  'Ban Chủ nhiệm': 'border-l-amber-500',
+};
+const DEPT_BADGE: Record<string, string> = {
+  'Học thuật': 'bg-sky-100 text-sky-800',
+  'Truyền thông': 'bg-violet-100 text-violet-800',
+  'Sự kiện': 'bg-emerald-100 text-emerald-800',
+  'Đối ngoại': 'bg-blue-100 text-blue-800',
+  'Ban Chủ nhiệm': 'bg-amber-100 text-amber-800',
+};
 
 export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = ({
   isOpen,
@@ -176,7 +192,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
               if (!currentWarnings.some((m) => m.includes('VẮNG HỌP'))) {
                 updated.warningMessages = [
                   ...currentWarnings,
-                  `🚨 Cảnh báo: ${selectedMember.name} VẮNG HỌP!`,
+                  `Cảnh báo: ${selectedMember.name} VẮNG HỌP`,
                 ];
               }
             } else {
@@ -306,7 +322,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 className="text-base sm:text-lg font-bold text-fg tracking-tight">
-                  Đối Soát & Chuẩn Hóa Nhiệm Vụ (Split-Screen Review)
+                  Đối soát và chuẩn hóa nhiệm vụ
                 </h2>
                 <div className="flex items-center gap-1.5">
                   <span className="bg-info-bg text-info text-xs px-2.5 py-0.5 rounded-full font-bold border border-info-bar/30">
@@ -353,7 +369,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
         </div>
 
         {/* 2. Meeting Details Strip */}
-        <div className="bg-surface-2 px-5 py-2.5 border-b border-border text-xs flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="bg-primary-light/70 px-5 py-2.5 border-b border-primary/15 text-xs flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-4 flex-wrap text-fg-2">
             <div>
               <span className="text-muted font-medium">Cuộc họp:</span>{' '}
@@ -417,7 +433,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>📄 Xem Bản Gốc BBH</span>
+            <span>Xem biên bản gốc</span>
           </button>
           <button
             type="button"
@@ -429,17 +445,17 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>✅ Danh Sách Việc ({safeTasks.length})</span>
+            <span>Danh sách việc ({safeTasks.length})</span>
           </button>
         </div>
 
         {/* 4. Main Body: Split-Screen Content */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-surface-2">
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-[#EEF2F7]">
           
           {/* CỘT TRÁI: Bản gốc Biên bản họp (Đối soát) */}
           {(isSplitScreen || mobileTab === 'bbh') && (
             <div
-              className={`border-r border-border flex flex-col bg-surface-2 overflow-hidden ${
+              className={`border-r border-border-strong/60 flex flex-col bg-[#EEF2F7] overflow-hidden ${
                 isSplitScreen ? 'lg:col-span-5' : 'hidden'
               } ${mobileTab === 'bbh' ? 'col-span-1 flex' : 'hidden lg:flex'}`}
             >
@@ -481,12 +497,12 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                   {copiedRaw ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-success" />
-                      <span className="text-[11px] text-success font-semibold">Đã copy</span>
+                      <span className="text-xs text-success font-semibold">Đã copy</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5 text-muted" />
-                      <span className="text-[11px] font-medium hidden sm:inline">Sao chép</span>
+                      <span className="text-xs font-medium hidden sm:inline">Sao chép</span>
                     </>
                   )}
                 </button>
@@ -494,7 +510,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
 
               {/* Left Column Search Input */}
               {leftTab === 'raw' && (
-                <div className="px-3.5 py-2 border-b border-border bg-surface-2 flex items-center gap-2 shrink-0">
+                <div className="px-3.5 py-2 border-b border-border bg-surface flex items-center gap-2 shrink-0">
                   <Search className="w-3.5 h-3.5 text-muted shrink-0" />
                   <input
                     type="text"
@@ -506,9 +522,10 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                   {searchTerm && (
                     <button
                       onClick={() => setSearchTerm('')}
-                      className="text-[11px] text-muted hover:text-fg px-1"
+                      className="text-xs text-muted hover:text-fg px-1"
+                      aria-label="Xóa từ khóa tìm kiếm"
                     >
-                      ✕
+                      <X className="size-3.5" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -517,7 +534,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
               {/* Left Column Content Area */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {leftTab === 'raw' ? (
-                  <div className="bg-surface border border-border rounded-xl p-4 shadow-inner font-mono text-xs text-fg whitespace-pre-wrap leading-relaxed select-text">
+                  <div className="bg-surface border border-border rounded-xl p-5 shadow-sm font-mono text-xs text-fg whitespace-pre-wrap leading-relaxed select-text">
                     {safeRawContent ? (
                       searchTerm.trim() ? (
                         (() => {
@@ -552,7 +569,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                     {safeObjectives && (
                       <div className="bg-surface rounded-xl border border-border p-3.5 space-y-1 shadow-2xs">
                         <h4 className="font-bold text-fg flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-warning" />
+                          <ScrollText className="w-3.5 h-3.5 text-warning" />
                           <span>Mục tiêu cuộc họp</span>
                         </h4>
                         <p className="text-fg-2 leading-relaxed whitespace-pre-wrap">{safeObjectives}</p>
@@ -568,7 +585,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
 
                       <div className="space-y-2">
                         <div>
-                          <span className="text-[11px] font-semibold text-muted block mb-1">
+                          <span className="text-xs font-semibold text-muted block mb-1">
                             Có mặt tham gia ({rawAttendees.length}):
                           </span>
                           <div className="flex flex-wrap gap-1.5">
@@ -576,7 +593,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               rawAttendees.map((name, i) => (
                                 <span
                                   key={i}
-                                  className="px-2 py-0.5 bg-surface-2 text-fg rounded-md text-[11px] font-medium border border-border"
+                                  className="px-2 py-0.5 bg-surface-2 text-fg rounded-md text-xs font-medium border border-border"
                                 >
                                   {name}
                                 </span>
@@ -589,14 +606,14 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
 
                         {rawAbsentees.length > 0 && (
                           <div className="pt-1">
-                            <span className="text-[11px] font-semibold text-danger block mb-1">
+                            <span className="text-xs font-semibold text-danger block mb-1">
                               Vắng mặt ({rawAbsentees.length}):
                             </span>
                             <div className="flex flex-wrap gap-1.5">
                               {rawAbsentees.map((name, i) => (
                                 <span
                                   key={i}
-                                  className="px-2 py-0.5 bg-danger-bg text-danger rounded-md text-[11px] font-bold border border-danger-bar/30"
+                                  className="px-2 py-0.5 bg-danger-bg text-danger rounded-md text-xs font-bold border border-danger-bar/30"
                                 >
                                   {name}
                                 </span>
@@ -624,7 +641,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
 
           {/* CỘT PHẢI: Danh sách việc trích xuất & Chuẩn hóa */}
           <div
-            className={`flex flex-col bg-surface-2 overflow-hidden ${
+            className={`flex flex-col bg-[#EEF2F7] overflow-hidden ${
               isSplitScreen ? 'lg:col-span-7' : 'lg:col-span-12'
             } ${mobileTab === 'tasks' ? 'col-span-1 flex' : 'hidden lg:flex'}`}
           >
@@ -696,18 +713,18 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                   return (
                     <div
                       key={task.tempId}
-                      className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 relative shadow-sm ${
+                      className={`p-4 sm:p-5 rounded-2xl border transition duration-200 relative shadow-sm ${
                         isMinhAmbiguity
                           ? 'border-2 border-warning-bar/30 bg-warning-bg'
                           : isAbsent
                           ? 'border-2 border-danger-bar/30 bg-danger-bg'
-                          : 'bg-surface border border-border hover:border-border'
+                          : `bg-surface border border-border border-l-4 ${DEPT_ACCENT[task.suggestedDepartment] || 'border-l-border-strong'} hover:shadow-md`
                       }`}
                     >
                       {/* Task Card Header */}
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="w-6 h-6 rounded-lg bg-surface-2 text-fg flex items-center justify-center font-bold text-xs border border-border shadow-2xs">
+                          <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs ${DEPT_BADGE[task.suggestedDepartment] || 'bg-surface-2 text-fg border border-border'}`}>
                             {originalIndex + 1}
                           </span>
 
@@ -721,14 +738,14 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                             }
                             className={`px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer shadow-2xs ${
                               task.suggestedDepartment === 'Học thuật'
-                                ? 'bg-info-bg border-info-bar/30 text-info'
+                                ? 'bg-sky-50 border-sky-200 text-sky-800'
                                 : task.suggestedDepartment === 'Truyền thông'
-                                ? 'bg-pink-500/20 border-pink-500/40 text-pink-300'
+                                ? 'bg-violet-50 border-violet-200 text-violet-700'
                                 : task.suggestedDepartment === 'Sự kiện'
-                                ? 'bg-success-bg border-success-bar/30 text-success'
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                                 : task.suggestedDepartment === 'Đối ngoại'
-                                ? 'bg-primary-light border-primary/30 text-primary'
-                                : 'bg-warning-bg border-warning-bar/30 text-warning'
+                                ? 'bg-blue-50 border-blue-200 text-blue-800'
+                                : 'bg-amber-50 border-amber-200 text-amber-800'
                             }`}
                           >
                             {allowedDepartments.map((dept) => (
@@ -754,7 +771,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               }`}
                             >
                               <LinkIcon className="w-3 h-3" />
-                              <span>Cần Link 🔗</span>
+                              <span>Cần link</span>
                             </button>
 
                             <button
@@ -766,12 +783,12 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               }
                               className={`px-2.5 py-1 rounded-md flex items-center gap-1 font-bold transition cursor-pointer ${
                                 task.verificationType === 'report_required'
-                                  ? 'bg-purple-600 text-white shadow-2xs'
+                                  ? 'bg-primary text-white shadow-2xs'
                                   : 'text-muted hover:text-fg'
                               }`}
                             >
                               <FileCheck className="w-3 h-3" />
-                              <span>Cần Báo cáo 📝</span>
+                              <span>Cần báo cáo</span>
                             </button>
                           </div>
                         </div>
@@ -803,7 +820,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                             handleUpdateTask(task.tempId, { description: e.target.value })
                           }
                           rows={2}
-                          className="w-full px-3.5 py-2 bg-surface-2 border border-border rounded-xl text-xs text-fg-2 placeholder:text-muted focus:bg-surface-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none shadow-inner leading-relaxed"
+                          className="w-full px-3.5 py-2 bg-[#F5F7FA] border border-border rounded-xl text-xs text-fg-2 placeholder:text-muted focus:bg-surface-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none shadow-inner leading-relaxed"
                           placeholder="Mô tả chi tiết công việc hoặc ghi chú yêu cầu (AI tự động điền nếu biên bản có ghi rõ)..."
                         />
                       </div>
@@ -815,7 +832,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                         <div className="mb-3.5 p-3.5 bg-warning-bg border border-warning-bar/30 rounded-xl text-xs space-y-2.5 animate-in fade-in duration-150 shadow-2xs">
                           <div className="flex items-center gap-2 font-bold text-warning">
                             <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
-                            <span>⚠️ PHÁT HIỆN TRÙNG TÊN: Tên "{task.rawAssigneeText}" trùng với nhiều thành viên!</span>
+                            <span>Trùng tên: tên "{task.rawAssigneeText}" trùng với nhiều thành viên</span>
                           </div>
                           <p className="text-warning font-medium">
                             Biên bản họp ghi: <em>"{task.rawAssigneeText}"</em>. AI không tự ý suy đoán. Vui lòng bấm chọn người phụ trách trong {departmentLabel(task.suggestedDepartment)} bên dưới, hoặc tìm ở ô Người phụ trách:
@@ -875,10 +892,10 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                           <div className="flex items-center gap-2 font-bold text-danger">
                             <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
                             <span>
-                              🚨 CẢNH BÁO VẮNG MẶT: <strong>{task.suggestedAssigneeName}</strong> nằm trong danh sách VẮNG HỌP của biên bản này!
+                              Vắng mặt: <strong>{task.suggestedAssigneeName}</strong> có trong danh sách vắng họp của biên bản này
                             </span>
                           </div>
-                          <span className="text-[11px] text-danger font-bold self-start sm:self-auto">
+                          <span className="text-xs text-danger font-bold self-start sm:self-auto">
                             Cân nhắc chọn lại người khác bên dưới
                           </span>
                         </div>
@@ -906,7 +923,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               })
                             }
                           />
-                          <p className="text-[10px] text-muted font-medium mt-1">
+                          <p className="text-xs text-muted font-medium mt-1">
                             Người đầu tiên được chọn là người phụ trách chính nhận đôn đốc.
                           </p>
                         </div>
@@ -919,7 +936,7 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                               <span>Hạn chót cụ thể (Deadline):</span>
                             </span>
                             {task.rawDeadlinetext && (
-                              <span className="text-[11px] text-muted font-normal italic">
+                              <span className="text-xs text-muted font-normal italic">
                                 (Gốc: {task.rawDeadlinetext})
                               </span>
                             )}

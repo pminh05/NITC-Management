@@ -31,6 +31,21 @@ const PORT = config.port;
 
 app.disable('x-powered-by');
 app.set('trust proxy', config.trustProxy);
+
+// CORS: chỉ các tên miền giao diện được khai báo trong CORS_ORIGINS (VD: giao diện trên Vercel) được gọi API.
+// Xác thực bằng header Authorization (không dùng cookie) nên không cần Allow-Credentials.
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && config.corsOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 // API đọc biên bản nhận ảnh/PDF dạng base64 nên cần giới hạn riêng lớn hơn (đăng ký TRƯỚC bộ đọc JSON chung)
 app.use('/api/ai/parse-bbh', express.json({ limit: '25mb' }));
 app.use(express.json({ limit: '2mb' })); // minh chứng là đường link, BBH là văn bản — 2MB là dư dả

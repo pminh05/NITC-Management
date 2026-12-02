@@ -3,7 +3,7 @@ import {
   LayoutDashboard,
   KanbanSquare,
   Inbox,
-  Sparkles,
+  ScrollText,
   CalendarDays,
   Trophy,
   BarChart3,
@@ -117,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-4">
-        <p className="px-3 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">Điều hành</p>
+        <p className="px-3 pb-1.5 pt-3 text-xs font-semibold text-muted">Điều hành</p>
         <NavItem icon={LayoutDashboard} label="Tổng quan" active={view === 'overview'} {...linkTo('overview')} />
         <NavItem
           icon={KanbanSquare}
@@ -139,13 +139,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             ) : undefined
           }
         />
-        {canManageMeetings && <NavItem icon={Sparkles} label="Biên bản họp (AI)" active={view === 'meetings'} {...linkTo('meetings')} />}
+        {canManageMeetings && <NavItem icon={ScrollText} label="Biên bản họp (AI)" active={view === 'meetings'} {...linkTo('meetings')} />}
         <NavItem icon={CalendarDays} label="Lịch tổng" active={view === 'calendar'} {...linkTo('calendar')} />
         <NavItem icon={Trophy} label="Bảng xếp hạng" active={view === 'leaderboard'} {...linkTo('leaderboard')} />
         <NavItem icon={BarChart3} label="Phân tích" active={view === 'analytics'} {...linkTo('analytics')} />
         <NavItem icon={FolderOpen} label="Kho tài liệu" active={view === 'docs'} {...linkTo('docs')} />
 
-        <p className="px-3 pb-1.5 pt-5 text-[11px] font-semibold uppercase tracking-wider text-muted">Các ban</p>
+        <p className="px-3 pb-1.5 pt-5 text-xs font-semibold text-muted">Các ban</p>
         {DEPARTMENTS.map(({ name, icon }) => {
           const active = onBoard && deptFilter === name;
           const count = tasks.filter((t) => t.department === name).length;

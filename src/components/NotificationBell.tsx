@@ -1,5 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, Check, CheckCheck, Settings2 } from 'lucide-react';
+import {
+  AlarmClock,
+  BarChart3,
+  Bell,
+  CalendarClock,
+  Check,
+  CheckCheck,
+  CheckCircle2,
+  Inbox,
+  Megaphone,
+  Paperclip,
+  Pin,
+  Settings2,
+  TriangleAlert,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react';
 import { AppNotification } from '../types';
 import { api } from '../api/client';
 
@@ -15,17 +31,17 @@ interface NotificationBellProps {
 }
 
 // Ô icon theo loại thông báo: nền nhạt, chữ đậm cùng sắc (giao diện sáng)
-const TYPE_META: Record<string, { icon: string; color: string }> = {
-  task_assigned: { icon: '📌', color: 'bg-primary-light border-primary/20' },
-  deadline_tomorrow: { icon: '⏰', color: 'bg-warning-bg border-warning-bar/25' },
-  deadline_today: { icon: '🔥', color: 'bg-warning-bg border-warning-bar/25' },
-  overdue: { icon: '🚨', color: 'bg-danger-bg border-danger-bar/25' },
-  evidence_submitted: { icon: '📥', color: 'bg-info-bg border-info-bar/25' },
-  evidence_approved: { icon: '✅', color: 'bg-success-bg border-success-bar/25' },
-  evidence_rejected: { icon: '↩️', color: 'bg-warning-bg border-warning-bar/25' },
-  sticky_carried: { icon: '📎', color: 'bg-surface-2 border-border' },
-  weekly_summary: { icon: '📊', color: 'bg-primary-light border-primary/20' },
-  broadcast: { icon: '📢', color: 'bg-surface-2 border-border' },
+const TYPE_META: Record<string, { icon: LucideIcon; color: string }> = {
+  task_assigned: { icon: Pin, color: 'bg-primary-light border-primary/20 text-primary' },
+  deadline_tomorrow: { icon: AlarmClock, color: 'bg-warning-bg border-warning-bar/25 text-warning' },
+  deadline_today: { icon: CalendarClock, color: 'bg-warning-bg border-warning-bar/25 text-warning' },
+  overdue: { icon: TriangleAlert, color: 'bg-danger-bg border-danger-bar/25 text-danger' },
+  evidence_submitted: { icon: Inbox, color: 'bg-info-bg border-info-bar/25 text-info' },
+  evidence_approved: { icon: CheckCircle2, color: 'bg-success-bg border-success-bar/25 text-success' },
+  evidence_rejected: { icon: Undo2, color: 'bg-warning-bg border-warning-bar/25 text-warning' },
+  sticky_carried: { icon: Paperclip, color: 'bg-surface-2 border-border text-muted' },
+  weekly_summary: { icon: BarChart3, color: 'bg-primary-light border-primary/20 text-primary' },
+  broadcast: { icon: Megaphone, color: 'bg-surface-2 border-border text-muted' },
 };
 
 function timeAgoVN(iso: string): string {
@@ -102,7 +118,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       >
         <Bell className="size-5" />
         {unread > 0 && (
-          <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-bar px-1 text-[10px] font-bold text-white ring-2 ring-white">
+          <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-bar px-1 text-xs font-bold text-white ring-2 ring-white">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -117,7 +133,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           <div className="flex items-center gap-2">
             <span className="font-display text-sm font-bold text-fg">Thông báo</span>
             {unread > 0 && (
-              <span className="rounded-full bg-danger-bg px-1.5 py-0.5 text-[11px] font-semibold text-danger">
+              <span className="rounded-full bg-danger-bg px-1.5 py-0.5 text-xs font-semibold text-danger">
                 {unread} mới
               </span>
             )}
@@ -166,7 +182,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           >
             <span>Chưa đọc</span>
             {unread > 0 && (
-              <span className="rounded-full bg-danger-bg px-1.5 text-[11px] font-semibold text-danger">{unread}</span>
+              <span className="rounded-full bg-danger-bg px-1.5 text-xs font-semibold text-danger">{unread}</span>
             )}
           </button>
         </div>
@@ -174,7 +190,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         {/* Kênh nhận */}
         {prefsOpen && (
           <div className="space-y-1.5 border-b border-border bg-surface-2 px-4 py-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">Kênh nhận thông báo</div>
+            <div className="text-xs font-semibold text-muted">Kênh nhận thông báo</div>
             {Object.entries(CHANNEL_LABEL).map(([key, label]) => (
               <button
                 type="button"
@@ -190,7 +206,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                 {channel === key && <Check className="size-3.5" />}
               </button>
             ))}
-            <p className="pt-1 text-[11px] text-muted">
+            <p className="pt-1 text-xs text-muted">
               Email hoạt động khi máy chủ bật cấu hình SMTP (EMAIL_ENABLED=true). Kênh "email tổng hợp" gửi 1 email duy nhất lúc 20h mỗi ngày.
             </p>
           </div>
@@ -223,19 +239,19 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                 title={n.taskId ? 'Bấm để mở chi tiết công việc' : ''}
               >
                 <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg border text-sm ${meta.color}`}>
-                  {meta.icon}
+                  <meta.icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
                     <span className={`truncate text-[13px] ${!n.readAt ? 'font-semibold text-fg' : 'font-medium text-fg-2'}`}>
-                      {n.title}
+                      {n.title.replace(/^(?:\p{Extended_Pictographic}\uFE0F?\s*)+/u, '')}
                     </span>
                     {!n.readAt && <span className="size-2 shrink-0 rounded-full bg-primary" />}
                   </span>
                   {n.body && (
                     <span className="mt-0.5 block line-clamp-2 whitespace-pre-line text-[12px] text-muted">{n.body}</span>
                   )}
-                  <span className="mt-1 flex items-center justify-between text-[11px]">
+                  <span className="mt-1 flex items-center justify-between text-xs">
                     <span className="text-muted">{timeAgoVN(n.createdAt)}</span>
                     {n.taskId && <span className="font-medium text-primary hover:underline">Chi tiết việc →</span>}
                   </span>

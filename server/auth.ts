@@ -206,10 +206,10 @@ export async function authConfigHandler(_req: Request, res: Response) {
   });
   const pick = (role: string, dept?: string) => members.find((m) => m.role === role && (!dept || m.department === dept));
   const candidates = [
-    { m: pick('Chủ nhiệm'), icon: '👑' },
-    { m: pick('Phó Chủ nhiệm'), icon: '🌟' },
-    { m: pick('Trưởng ban', 'Sự kiện') || pick('Trưởng ban'), icon: '📅' },
-    { m: pick('Trưởng ban', 'Học thuật'), icon: '🎓' },
+    { m: pick('Chủ nhiệm') },
+    { m: pick('Phó Chủ nhiệm') },
+    { m: pick('Trưởng ban', 'Sự kiện') || pick('Trưởng ban') },
+    { m: pick('Trưởng ban', 'Học thuật') },
     {
       // DEMO_MEMBER_NAME trong .env chọn đích danh thành viên demo; không có thì lấy thành viên đầu tiên ban Truyền thông
       m:
@@ -218,18 +218,17 @@ export async function authConfigHandler(_req: Request, res: Response) {
           : undefined) ||
         pick('Thành viên', 'Truyền thông') ||
         pick('Thành viên'),
-      icon: '📢',
     },
   ];
   const seen = new Set<string>();
-  const demoAccounts: { label: string; email: string; icon: string }[] = [];
+  const demoAccounts: { label: string; email: string; department: string }[] = [];
   for (const c of candidates) {
     if (!c.m || seen.has(c.m.email)) continue;
     seen.add(c.m.email);
     demoAccounts.push({
       label: `${c.m.role}${c.m.department !== 'Ban Chủ nhiệm' ? ` ${c.m.department}` : ''} — ${c.m.name}`,
       email: c.m.email,
-      icon: c.icon,
+      department: c.m.department,
     });
   }
   return res.json({ demoMode: true, demoAccounts, demoPassword: config.defaultPassword });

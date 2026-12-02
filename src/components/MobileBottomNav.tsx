@@ -7,7 +7,7 @@ import {
   Calendar,
   Menu,
   X,
-  Sparkles,
+  ScrollText,
   FileText,
   AlertTriangle,
   Trophy,
@@ -107,12 +107,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           <div className="relative">
             <ListTodo className={`w-5 h-5 ${activeView === 'board' ? 'text-primary' : 'text-fg-2'}`} />
             {activeTasksCount > 0 && (
-              <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-primary text-white font-mono text-[9px] font-bold flex items-center justify-center shadow-xs">
+              <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-primary text-white font-mono text-xs font-bold flex items-center justify-center shadow-xs">
                 {activeTasksCount > 99 ? '99+' : activeTasksCount}
               </span>
             )}
           </div>
-          <span className={`text-[10px] font-bold mt-0.5 ${activeView === 'board' ? 'text-primary' : 'text-fg-2'}`}>Bảng việc</span>
+          <span className={`text-xs font-bold mt-0.5 ${activeView === 'board' ? 'text-primary' : 'text-fg-2'}`}>Bảng việc</span>
         </button>
 
         {/* Tab 2: Tổng quan (giao diện mới) — hoặc Thống kê nếu chưa nối màn Tổng quan */}
@@ -127,7 +127,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           ) : (
             <BarChart3 className="w-5 h-5 text-fg-2" />
           )}
-          <span className={`text-[10px] font-bold mt-0.5 ${activeView === 'overview' ? 'text-primary' : 'text-fg-2'}`}>
+          <span className={`text-xs font-bold mt-0.5 ${activeView === 'overview' ? 'text-primary' : 'text-fg-2'}`}>
             {onOpenOverview ? 'Tổng quan' : 'Thống kê'}
           </span>
         </button>
@@ -140,14 +140,14 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               setIsActionSheetOpen(!isActionSheetOpen);
               if (isMoreDrawerOpen) setIsMoreDrawerOpen(false);
             }}
-            className={`w-12 h-12 -mt-5 rounded-full bg-primary text-white shadow-lg shadow-primary/30 border-2 border-white flex items-center justify-center transition-all duration-200 active:scale-90 hover:scale-105 cursor-pointer ${
+            className={`w-12 h-12 -mt-5 rounded-full bg-primary text-white shadow-lg shadow-primary/30 border-2 border-white flex items-center justify-center transition duration-200 active:scale-[0.97] cursor-pointer ${
               isActionSheetOpen ? 'rotate-45' : 'rotate-0'
             }`}
             title="Thao tác nhanh"
           >
             <Plus className="w-6 h-6 stroke-[2.5]" />
           </button>
-          <span className="text-[10px] font-bold text-primary mt-0.5">Tạo mới</span>
+          <span className="text-xs font-bold text-primary mt-0.5">Tạo mới</span>
         </div>
 
         {/* Tab 4: Lịch */}
@@ -157,7 +157,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           className="flex-1 py-1 flex flex-col items-center justify-center text-muted hover:text-primary active:scale-95 transition cursor-pointer"
         >
           <Calendar className="w-5 h-5 text-fg-2" />
-          <span className="text-[10px] font-bold text-fg-2 mt-0.5">Lịch</span>
+          <span className="text-xs font-bold text-fg-2 mt-0.5">Lịch</span>
         </button>
 
         {/* Tab 5: Menu Khác */}
@@ -172,14 +172,14 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           <div className="relative">
             <Menu className="w-5 h-5 text-fg-2" />
             {overdueCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" />
             )}
           </div>
-          <span className="text-[10px] font-bold text-fg-2 mt-0.5">Thêm</span>
+          <span className="text-xs font-bold text-fg-2 mt-0.5">Thêm</span>
         </button>
       </nav>
 
-      {/* 2. QUICK ACTION SHEET (Nút ➕ ở giữa) */}
+      {/* 2. QUICK ACTION SHEET (Nút ở giữa) */}
       {isActionSheetOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-[#101828]/50 backdrop-blur-xs animate-in fade-in duration-200">
           <div
@@ -193,11 +193,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-blue-50 text-primary rounded-xl font-bold">
-                  <Sparkles className="w-4 h-4" />
+                  <ScrollText className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-fg">Thao Tác Nhanh</h3>
-                  <p className="text-[11px] text-muted">Chọn hành động cần thực hiện</p>
+                  <p className="text-xs text-muted">Chọn hành động cần thực hiện</p>
                 </div>
               </div>
               <button
@@ -222,7 +222,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/20 shrink-0">
-                      <Sparkles className="w-5 h-5" />
+                      <ScrollText className="w-5 h-5" />
                     </div>
                     <div>
                       <h4 className="font-bold text-sm text-fg">Nhập Biên Bản Họp (AI)</h4>
@@ -293,7 +293,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                     <div className="flex items-center gap-2">
                       <h4 className="font-bold text-sm text-fg">Đôn Đốc Việc Quá Hạn</h4>
                       {overdueCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">
                           {overdueCount} trễ hạn
                         </span>
                       )}
@@ -309,7 +309,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         </div>
       )}
 
-      {/* 3. MORE DRAWER (Tab ☰ Thêm) */}
+      {/* 3. MORE DRAWER (Tab Thêm) */}
       {isMoreDrawerOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-[#101828]/50 backdrop-blur-xs animate-in fade-in duration-200">
           <div
@@ -324,12 +324,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className="p-3.5 rounded-2xl bg-surface-2 border border-border flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-[#E0EAFF] text-[#3538CD] flex items-center justify-center font-bold text-sm">
-                  {authMember.role === 'Chủ nhiệm' ? '👑' : authMember.department.charAt(0)}
+                  {authMember.name.trim().split(/\s+/).slice(-1)[0].charAt(0)}
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-fg">{authMember.name}</h4>
                   <p className="text-xs text-blue-700 font-semibold">{roleBadge}</p>
-                  <p className="text-[11px] text-muted">{authMember.email}</p>
+                  <p className="text-xs text-muted">{authMember.email}</p>
                 </div>
               </div>
               <button
@@ -343,7 +343,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 
             {/* Features Menu Grid */}
             <div className="space-y-1 text-xs">
-              <div className="text-[10px] font-bold text-muted uppercase tracking-wider px-2 py-1">
+              <div className="text-xs font-bold text-muted px-2 py-1">
                 Tiện ích & Báo cáo
               </div>
 
@@ -400,7 +400,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                   <span>Nhắc việc & Quá hạn (The Nag)</span>
                 </div>
                 {overdueCount > 0 ? (
-                  <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">
+                  <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-xs">
                     {overdueCount} việc
                   </span>
                 ) : (
@@ -412,7 +412,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               {/* Khu vực Quản trị dành cho Ban Lãnh đạo */}
               {isLeadership && (
                 <>
-                  <div className="text-[10px] font-bold text-muted uppercase tracking-wider px-2 pt-3 pb-1">
+                  <div className="text-xs font-bold text-muted px-2 pt-3 pb-1">
                     Quản trị CLB (Ban Lãnh Đạo)
                   </div>
 

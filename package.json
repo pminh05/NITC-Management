@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build && esbuild server/start.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server/index.cjs",
-    "start": "node dist/server/index.cjs",
+    "start": "prisma migrate deploy && node dist/server/index.cjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "db:backup": "node scripts/backup-db.mjs",
+    "db:backup": "tsx scripts/backup-db.ts",
+    "db:import": "tsx scripts/import-data.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "test:perm": "node scripts/test-permissions.cjs"
@@ -32,6 +33,7 @@
     "node-cron": "^4.6.0",
     "nodemailer": "^10.3.1",
     "openai": "^7.51.0",
+    "prisma": "^6.19.3",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "vite": "^6.2.3",
@@ -47,10 +49,11 @@
     "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^8.0.2",
     "esbuild": "^0.25.0",
-    "prisma": "^6.19.3",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
-    "typescript": "~5.8.2",
-    "vite": "^6.2.3"
+    "typescript": "~5.8.2"
+  },
+  "engines": {
+    "node": ">=22 <25"
   }
 }

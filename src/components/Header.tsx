@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Sparkles,
+  ScrollText,
   Plus,
   LayoutGrid,
   AlarmClock,
@@ -125,21 +125,28 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="glass-header sticky top-0 z-30 flex h-16 items-center gap-1.5 px-3 sm:gap-2 sm:px-6 lg:px-8">
-      {/* Mở lại sidebar khi đã thu gọn (máy tính) */}
+      {/* Máy tính, thanh bên đã thu gọn: logo NITC chính là nút mở lại thanh bên (rê chuột hiện biểu tượng mở) */}
       {onToggleSidebar && !isSidebarOpen && (
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="hidden size-10 items-center justify-center rounded-lg text-fg-2 transition hover:bg-black/5 lg:inline-flex cursor-pointer"
+          className="group -ml-1.5 hidden min-w-0 items-center gap-2 rounded-lg py-1 pl-1.5 pr-2.5 transition-colors hover:bg-black/5 lg:flex cursor-pointer"
           title="Mở thanh bên"
           aria-label="Mở thanh bên"
         >
-          <PanelLeftOpen className="size-5" />
+          <span className="relative flex size-8 shrink-0 items-center justify-center">
+            <BrandMark size={32} className="transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0" />
+            <PanelLeftOpen
+              className="absolute size-5 text-fg-2 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              aria-hidden="true"
+            />
+          </span>
+          <span className="truncate font-display text-[15px] font-bold text-fg">NITC</span>
         </button>
       )}
 
-      {/* Tên sản phẩm: chỉ hiện khi không có sidebar (điện thoại, hoặc sidebar đã thu gọn) */}
-      <div className={`flex min-w-0 items-center gap-2 ${isSidebarOpen ? 'lg:hidden' : ''}`}>
+      {/* Tên sản phẩm trên điện thoại (không có thanh bên) */}
+      <div className="flex min-w-0 items-center gap-2 lg:hidden">
         <BrandMark size={32} />
         <span className="truncate font-display text-[15px] font-bold text-fg">NITC</span>
       </div>
@@ -153,7 +160,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="hidden h-10 shrink-0 items-center gap-2 rounded-[10px] border border-border-strong bg-surface px-3.5 text-[14px] font-medium text-fg-2 transition hover:bg-surface-2 sm:inline-flex cursor-pointer"
           title="Dán biên bản họp — AI tự trích xuất công việc"
         >
-          <Sparkles className="size-4" />
+          <ScrollText className="size-4" />
           <span className="hidden xl:inline">Nhập biên bản AI</span>
           <span className="xl:hidden">Biên bản AI</span>
         </button>
@@ -197,7 +204,7 @@ export const Header: React.FC<HeaderProps> = ({
           data-open={tools.open}
           className="menu-pop absolute right-0 top-12 z-50 w-64 rounded-xl border border-border bg-surface p-1.5 shadow-[0_16px_40px_-12px_rgba(16,24,40,0.22)]"
         >
-          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">Công cụ</p>
+          <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-muted">Công cụ</p>
           <button type="button" className={menuItem} onClick={runTool(onOpenMeetingHistory)}>
             <FileDown className="size-4" />
             Kho biên bản & xuất PDF

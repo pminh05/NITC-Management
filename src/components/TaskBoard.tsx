@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Pagination, usePagination } from './ui/Pagination';
 import {
   Search,
   Plus,
@@ -6,7 +7,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Layers,
-  Sparkles,
+  ScrollText,
   LayoutGrid,
   Kanban,
   Table as TableIcon,
@@ -177,6 +178,12 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     });
   }, [baseTasks, selectedDept, selectedStatus, searchQuery, monthFilter]);
 
+  // Phân trang cho chế độ Lưới và Bảng; đổi bộ lọc thì quay về trang 1
+  const filterKey = `${selectedDept}|${selectedStatus}|${monthFilter}|${searchQuery}|${onlyMyTasks}`;
+  const gridPager = usePagination(filteredTasks, { pageSizes: [12, 24, 48], storageKey: 'task_grid', resetKey: filterKey });
+  const tablePager = usePagination(filteredTasks, { pageSizes: [20, 50, 100], storageKey: 'task_table', resetKey: filterKey });
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
   // Các tháng có hạn chót (mới nhất trước), luôn có tháng hiện tại; kèm số việc mỗi tháng
   const monthOptions = useMemo(() => {
     const count = new Map<string, number>();
@@ -244,9 +251,9 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   // Nhãn màu ban
   const departmentColorMap: Record<Department, string> = {
     'Học thuật': 'bg-sky-50 text-sky-700 border-sky-200',
-    'Truyền thông': 'bg-pink-50 text-pink-700 border-pink-200',
+    'Truyền thông': 'bg-violet-50 text-violet-700 border-violet-200',
     'Sự kiện': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    'Đối ngoại': 'bg-purple-50 text-purple-700 border-purple-200',
+    'Đối ngoại': 'bg-blue-50 text-blue-700 border-blue-200',
     'Ban Chủ nhiệm': 'bg-amber-50 text-amber-800 border-amber-200',
   };
 
@@ -256,7 +263,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     in_progress: { label: 'Đang làm', color: 'bg-blue-50 text-blue-700 border-blue-200' },
     pending_approval: { label: 'Chờ duyệt', color: 'bg-amber-100 text-amber-800 border-amber-300 font-bold' },
     completed: { label: 'Đã hoàn thành', color: 'bg-emerald-50 text-emerald-700 border-emerald-300' },
-    overdue: { label: 'Quá hạn 🚨', color: 'bg-red-100 text-red-700 border-red-300 font-bold' },
+    overdue: { label: 'Quá hạn', color: 'bg-red-100 text-red-700 border-red-300 font-bold' },
   };
 
   return (
@@ -454,7 +461,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
         <>
           {filteredTasks.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {filteredTasks.map((task) => (
+              {gridPager.pageItems.map((task) => (
                 <TaskCard
                   key={task.id}
                   task={task}
@@ -472,7 +479,17 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                 />
               ))}
             </div>
-          ) : (
+          ) : null}
+          {filteredTasks.length > 0 && (
+            <Pagination
+              className="pt-2"
+              unit="việc"
+              {...gridPager}
+              onPageChange={(p) => { gridPager.setPage(p); scrollToTop(); }}
+              onPageSizeChange={gridPager.setPageSize}
+            />
+          )}
+          {filteredTasks.length > 0 ? null : (
             <EmptyTaskState
               onlyMyTasks={onlyMyTasks}
               searchQuery={searchQuery}
@@ -647,7 +664,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {filteredTasks.map((task, index) => {
+                    {tablePager.pageItems.map((task, index) => {
                       const daysInfo = getDaysRemaining(task.deadline);
                       const isPresident = currentRole === 'Chủ nhiệm';
                       const isVicePresident = currentRole === 'Phó Chủ nhiệm';
@@ -700,7 +717,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                           }`}
                         >
                           {/* 0. Số thứ tự (theo danh sách đang hiện) */}
-                          <td className="w-12 py-3 pl-4 pr-1 text-right text-[13px] tabular-nums text-muted">{index + 1}</td>
+                          <td className="w-12 py-3 pl-4 pr-1 text-right text-[13px] tabular-nums text-muted">{tablePager.start + index + 1}</td>
 
                           {/* 1. Tên việc */}
                           <td className="max-w-[280px] px-4 py-3">
@@ -794,6 +811,13 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                   </tbody>
                 </table>
               </div>
+              <Pagination
+                className="border-t border-border px-4 py-3"
+                unit="việc"
+                {...tablePager}
+                onPageChange={(p) => { tablePager.setPage(p); scrollToTop(); }}
+                onPageSizeChange={tablePager.setPageSize}
+              />
             </div>
           ) : (
             <EmptyTaskState
@@ -1136,7 +1160,7 @@ const EmptyTaskState: React.FC<EmptyTaskStateProps> = ({
             onClick={onOpenBBHParser}
             className="btn-primary inline-flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-[14px] font-medium transition cursor-pointer"
           >
-            <Sparkles className="size-4" />
+            <ScrollText className="size-4" />
             Nhập biên bản họp
           </button>
         )}
