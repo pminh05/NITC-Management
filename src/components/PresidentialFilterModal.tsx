@@ -55,6 +55,18 @@ const DEPT_BADGE: Record<string, string> = {
   'Ban Chủ nhiệm': 'bg-amber-100 text-amber-800',
 };
 
+/** Lời cảnh báo máy chủ gắn khi AI gán người không thuộc ban của việc (xem normalizeAiTasks) */
+const crossDeptWarning = (t: ExtractedDraftTask): string =>
+  (Array.isArray(t.warningMessages) ? t.warningMessages : []).find((w) => w.startsWith('Khác ban')) || '';
+
+/** Việc nháp còn điều cần người duyệt xem lại */
+const hasIssue = (t: ExtractedDraftTask): boolean =>
+  t.hasAmbiguity ||
+  t.isAbsentee ||
+  Boolean(t.suggestedDeadline && t.suggestedDeadline < todayISO()) ||
+  !t.suggestedAssigneeId ||
+  Boolean(crossDeptWarning(t));
+
 export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = ({
   isOpen,
   onClose,
@@ -130,21 +142,12 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
   const safeRawContent = typeof meeting.rawContent === 'string' ? meeting.rawContent : '';
 
   const issueCount = useMemo(() => {
-    return safeTasks.filter(
-      (t) => t.hasAmbiguity || t.isAbsentee || (t.suggestedDeadline && t.suggestedDeadline < todayISO()) || !t.suggestedAssigneeId
-    ).length;
+    return safeTasks.filter(hasIssue).length;
   }, [safeTasks]);
 
   const filteredTasks = useMemo(() => {
     return safeTasks.filter((t) => {
-      if (taskFilter === 'issues') {
-        const hasIssue =
-          t.hasAmbiguity ||
-          t.isAbsentee ||
-          (t.suggestedDeadline && t.suggestedDeadline < todayISO()) ||
-          !t.suggestedAssigneeId;
-        if (!hasIssue) return false;
-      }
+      if (taskFilter === 'issues' && !hasIssue(t)) return false;
       if (departmentFilter !== 'all' && t.suggestedDepartment !== departmentFilter) {
         return false;
       }
@@ -161,6 +164,11 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
       prev.map((t) => {
         if (t.tempId !== tempId) return t;
         const updated = { ...t, ...updates };
+
+        // Người duyệt đã chọn lại người hoặc ban → cảnh báo khác ban hết tác dụng
+        if (updates.suggestedAssigneeIds || updates.suggestedDepartment) {
+          updated.warningMessages = (updated.warningMessages || []).filter((w) => !w.startsWith('Khác ban'));
+        }
 
         // Đổi ban: nếu người đang chọn không thuộc ban mới thì reset
         if (updates.suggestedDepartment && updates.suggestedDepartment !== t.suggestedDepartment) {
@@ -708,6 +716,12 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                   const originalIndex = safeTasks.findIndex((t) => t.tempId === task.tempId);
                   const isMinhAmbiguity = task.hasAmbiguity;
                   const isAbsent = task.isAbsentee;
+                  // Giao nhiều người: nêu đúng người vắng trong nhóm, không mặc định là người phụ trách chính
+                  const absentNames = members
+                    .filter((m) => (task.suggestedAssigneeIds || []).includes(m.id))
+                    .filter((m) => rawAbsentees.some((a) => a.toLowerCase().includes(m.name.toLowerCase())))
+                    .map((m) => m.name)
+                    .join(', ');
                   const isPastDeadline = !!task.suggestedDeadline && task.suggestedDeadline < todayISO();
 
                   return (
@@ -892,12 +906,20 @@ export const PresidentialFilterModal: React.FC<PresidentialFilterModalProps> = (
                           <div className="flex items-center gap-2 font-bold text-danger">
                             <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
                             <span>
-                              Vắng mặt: <strong>{task.suggestedAssigneeName}</strong> có trong danh sách vắng họp của biên bản này
+                              Vắng mặt: <strong>{absentNames || task.suggestedAssigneeName}</strong> có trong danh sách vắng họp của biên bản này
                             </span>
                           </div>
                           <span className="text-xs text-danger font-bold self-start sm:self-auto">
                             Cân nhắc chọn lại người khác bên dưới
                           </span>
+                        </div>
+                      )}
+
+                      {/* 4. Người khác ban đã bị bỏ: báo để người duyệt chọn bù nếu cần */}
+                      {crossDeptWarning(task) && (
+                        <div className="mb-3.5 p-3 bg-warning-bg border border-warning-bar/30 rounded-xl text-xs flex items-center gap-2 text-warning font-bold shadow-2xs">
+                          <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
+                          <span>{crossDeptWarning(task)}. Kiểm tra lại người phụ trách bên dưới.</span>
                         </div>
                       )}
 

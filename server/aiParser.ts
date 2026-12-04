@@ -15,15 +15,42 @@ function getAIClient(): OpenAI | null {
 }
 
 /**
+ * Mã ngắn (tv01, tv02…) thay cho mã thật khi gửi danh bạ cho AI: mã thật là chuỗi cuid dài, na ná nhau
+ * nên mô hình chép nhầm sang người khác. Chỉ sống trong một lần gọi, không lưu ở đâu.
+ */
+export type MemberCode = { code: string; id: string };
+
+export function buildMemberCodes(members: { id: string }[]): MemberCode[] {
+  return members.map((m, i) => ({ code: `tv${String(i + 1).padStart(2, '0')}`, id: m.id }));
+}
+
+/** Đổi mã ngắn trong kết quả AI về mã thật; mã lạ giữ nguyên để normalizeAiTasks loại. */
+export function decodeMemberCodes(tasks: any[], codes: MemberCode[]): any[] {
+  const toId = new Map(codes.map((c) => [c.code, c.id]));
+  const real = (x: any) => (typeof x === 'string' ? toId.get(x.trim().toLowerCase()) ?? x : x);
+  return tasks.map((t: any) => ({
+    ...t,
+    suggestedAssigneeId: real(t.suggestedAssigneeId),
+    suggestedAssigneeIds: Array.isArray(t.suggestedAssigneeIds) ? t.suggestedAssigneeIds.map(real) : t.suggestedAssigneeIds,
+    ambiguityMatches: Array.isArray(t.ambiguityMatches)
+      ? t.ambiguityMatches.map((c: any) => (c && typeof c === 'object' ? { ...c, id: real(c.id) } : c))
+      : t.ambiguityMatches,
+  }));
+}
+
+/**
  * Đối chiếu kết quả AI với danh bạ (không tin mù mã/tên AI trả về):
  *  - Giao nhiều người: suggestedAssigneeIds chỉ giữ mã có thật, bỏ trùng; người đầu là phụ trách chính.
  *  - Trùng tên: ứng viên chỉ giữ người CÙNG BAN với công việc, thông tin lấy từ danh bạ.
  *    Còn đúng 1 ứng viên -> gán luôn; không còn ứng viên nhưng AI đã nêu đủ người -> bỏ cờ trùng tên.
+ *  - Khác ban: người không thuộc ban của việc bị bỏ kèm cảnh báo (máy chủ chỉ cho giao việc trong ban).
+ *  - Vắng họp: đối chiếu lại với danh sách vắng, vì AI có lúc quên gắn cờ.
  */
-export function normalizeAiTasks(tasks: any[], members: any[]): any[] {
+export function normalizeAiTasks(tasks: any[], members: any[], absentees: any[] = []): any[] {
   const byId = new Map(members.map((m: any) => [m.id, m]));
   const fold = (s: string) => stripAccents(String(s || '')).toLowerCase().replace(/\s+/g, ' ').trim();
   const byName = (name: string) => (name ? members.find((m: any) => fold(m.name) === fold(name)) : undefined);
+  const absentNames = absentees.map((a: any) => fold(typeof a === 'string' ? a : a?.name));
   return tasks.map((t: any) => {
     // OCR/vision có thể bỏ sót ban — mặc định về Ban Chủ nhiệm để người duyệt chỉnh
     let department: string = t.suggestedDepartment || '';
@@ -34,6 +61,8 @@ export function normalizeAiTasks(tasks: any[], members: any[]): any[] {
     let ids = [...new Set(rawIds)].filter((id) => byId.has(id));
     if (!department && ids.length > 0) department = byId.get(ids[0]).department;
     department = department || 'Ban Chủ nhiệm';
+    const outsiders = ids.map((id) => byId.get(id)).filter((m: any) => m.department !== department);
+    ids = ids.filter((id) => byId.get(id).department === department);
 
     const matches: any[] = [];
     for (const c of Array.isArray(t.ambiguityMatches) ? t.ambiguityMatches : []) {
@@ -54,17 +83,23 @@ export function normalizeAiTasks(tasks: any[], members: any[]): any[] {
     }
 
     const first = ids.length > 0 ? byId.get(ids[0]) : null;
+    // Đã gỡ cờ trùng tên thì bỏ luôn lời cảnh báo trùng tên AI viết kèm
+    const warningMessages = (Array.isArray(t.warningMessages) ? t.warningMessages : []).filter(
+      (w: any) => hasAmbiguity || !/trùng tên/i.test(String(w))
+    );
+    if (outsiders.length > 0) {
+      const names = outsiders.map((m: any) => `${m.name} (ban ${m.department})`).join(', ');
+      warningMessages.push(`Khác ban: AI gán ${names} cho việc của ban ${department}, hệ thống đã bỏ ra`);
+    }
     return {
       ...t,
       suggestedDepartment: department,
       suggestedAssigneeIds: ids,
       suggestedAssigneeId: first ? first.id : '',
-      suggestedAssigneeName: first ? first.name : hasAmbiguity ? '' : t.suggestedAssigneeName || '',
+      suggestedAssigneeName: first ? first.name : hasAmbiguity || outsiders.length > 0 ? '' : t.suggestedAssigneeName || '',
       hasAmbiguity,
-      // Đã gỡ cờ trùng tên thì bỏ luôn lời cảnh báo trùng tên AI viết kèm
-      warningMessages: (Array.isArray(t.warningMessages) ? t.warningMessages : []).filter(
-        (w: any) => hasAmbiguity || !/trùng tên/i.test(String(w))
-      ),
+      isAbsentee: Boolean(t.isAbsentee) || ids.some((id) => absentNames.some((a) => a.includes(fold(byId.get(id).name)))),
+      warningMessages,
       ambiguityMatches: hasAmbiguity
         ? matches.map((m: any) => ({ id: m.id, name: m.name, department: m.department, role: m.role }))
         : [],
@@ -470,8 +505,9 @@ export async function parseBBHHandler(req: Request, res: Response) {
   }
 
   try {
+    const memberCodes = buildMemberCodes(memberList);
     const memberContext = memberList
-      .map((m: any) => `- ID: ${m.id} | Họ tên: ${m.name} | Ban: ${m.department} | Vai trò: ${m.role}`)
+      .map((m: any, i: number) => `- ID: ${memberCodes[i].code} | Họ tên: ${m.name} | Ban: ${m.department} | Vai trò: ${m.role}`)
       .join('\n');
 
     const prompt = `Bạn là Trợ lý AI Điều hành cao cấp của NITC Command Center — hệ thống quản trị CLB Công nghệ thông tin ĐH Kinh tế Quốc dân.
@@ -565,7 +601,11 @@ Trả về JSON theo cấu trúc trên.`;
       parsedJson.meeting.title = String(parsedJson.meeting.title).replace(/BBH/g, 'Họp');
     }
     if (parsedJson.tasks && Array.isArray(parsedJson.tasks)) {
-      parsedJson.tasks = normalizeAiTasks(parsedJson.tasks, memberList).map((t: any, idx: number) => ({
+      parsedJson.tasks = normalizeAiTasks(
+        decodeMemberCodes(parsedJson.tasks, memberCodes),
+        memberList,
+        Array.isArray(parsedJson.meeting?.absentees) ? parsedJson.meeting.absentees : []
+      ).map((t: any, idx: number) => ({
         ...t,
         tempId: t.tempId || `draft-${Date.now()}-${idx}`,
         approved: true,
